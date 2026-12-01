@@ -388,7 +388,11 @@ async function v651PublishCurrentPlan(key){
     if (st()?.traineeDirectoryLoadedV273 && !force) return directoryRows();
     const result = await db().from(DIRECTORY_TABLE).select('*').order('created_at',{ascending:false});
     if (result.error) {
-      if (st()) st().traineeDirectoryErrorV273 = friendly(result.error);
+      // v691: a failed load must not provoke an endless render -> fetch -> render loop.
+      if (st()) {
+        st().traineeDirectoryErrorV273 = friendly(result.error);
+        st().traineeDirectoryLoadedV273 = true; // Retry is explicit via the button below.
+      }
       return [];
     }
     if (st()) {
@@ -643,10 +647,20 @@ async function v651PublishCurrentPlan(key){
 
   /* ---------------- Intern management ---------------- */
   function ensureTrainingLoaded(){
-    if (st()?.trainingAssignmentsLoadedAtV271) return;
+    // v691: only one automatic attempt per page session. Retry explicitly on failure.
+    if (st()?.trainingAssignmentsLoadedAtV271 || st()?.trainingLoadAttemptedV691) return;
     if (window.cnmiV271?.loadTrainingAssignments && !st()?.trainingLoadRequestedV273) {
-      if (st()) st().trainingLoadRequestedV273 = true;
-      window.cnmiV271.loadTrainingAssignments({force:true}).then(() => { if (st()) st().trainingLoadRequestedV273 = false; if (st()?.page === 'internManagement') safeRender(); });
+      if (st()) { st().trainingLoadRequestedV273 = true; st().trainingLoadAttemptedV691 = true; }
+      Promise.resolve(window.cnmiV271.loadTrainingAssignments({force:false}))
+        .catch(error => { if (st()) st().traineeTrainingErrorV691 = friendly(error); })
+        .then(() => {
+          if (st() && !st().trainingAssignmentsLoadedAtV271) st().traineeTrainingErrorV691 = st().traineeTrainingErrorV691 || 'ไม่สามารถโหลดประวัติพี่เลี้ยงได้';
+          else if (st()) st().traineeTrainingErrorV691 = '';
+        })
+        .finally(() => {
+          if (st()) st().trainingLoadRequestedV273 = false;
+          if (st()?.page === 'internManagement') safeRender();
+        });
     }
   }
   function renderInternManagementPage(){
@@ -660,7 +674,11 @@ async function v651PublishCurrentPlan(key){
       const label = row.trainee_staff_id ? staffName(row.trainee_staff_id) : row.trainee_name;
       return `<option value="${esc(identity)}">${esc(label)} · ${esc(row.trainee_type === 'intern' ? 'Intern' : 'น้องใหม่')}</option>`;
     }).join('');
-    const sqlNotice = st()?.traineeDirectoryErrorV273 ? `<div class="notice error-notice"><b>ยังโหลดทะเบียนผู้ฝึกไม่ได้</b><br>ให้รันไฟล์ <code>supabase_v273_manual_management.sql</code> ใน Supabase ก่อน</div>` : '';
+    const directoryError = st()?.traineeDirectoryErrorV273 || '';
+    const trainingError = st()?.traineeTrainingErrorV691 || '';
+    const sqlNotice = directoryError || trainingError
+      ? `<div class="notice error-notice" role="alert"><b>ยังโหลดข้อมูลผู้ฝึกบางส่วนไม่ได้</b><br>${esc(directoryError || trainingError)}<br><button type="button" class="ghost-btn" data-v691-retry-intern>ลองโหลดทะเบียนและพี่เลี้ยงอีกครั้ง</button></div>`
+      : '';
     return `<div class="v273-intern-page">${sqlNotice}<div class="grid grid-2"><div class="card"><div class="section-title"><div><h2>1. เพิ่มรายชื่อผู้ฝึก</h2><p>เพิ่มชื่อไว้ก่อนโดยยังไม่ต้องเลือกพี่เลี้ยง จากนั้นลากชื่อลงตารางตำแหน่งได้</p></div></div><form id="v273TraineeDirectoryForm" class="form-grid"><label>รายชื่อในระบบ<select name="trainee_staff_id"><option value="">ผู้ฝึกภายนอก / พิมพ์ชื่อเอง</option>${people.map(person => `<option value="${esc(person.id)}">${esc(staffName(person))}</option>`).join('')}</select></label><label>ชื่อผู้ฝึกภายนอก<input name="trainee_name" placeholder="เว้นว่างเมื่อเลือกคนในระบบ"></label><label>ประเภท<select name="trainee_type"><option value="new_staff">น้องใหม่</option><option value="intern">Intern (เด็กฝึกงาน)</option></select></label><label class="wide">หมายเหตุ<input name="note" placeholder="เช่น นักศึกษาฝึกงาน รุ่นเดือนกรกฎาคม"></label><button class="primary-btn wide" type="submit">เพิ่มรายชื่อ</button></form></div><div class="card"><div class="section-title"><div><h2>2. กำหนดช่วงพี่เลี้ยง</h2><p>ใช้เมื่อทราบช่วงฝึกแล้ว หรือจะลากชื่อผู้ฝึกลงช่องตำแหน่งเพื่อกำหนดเฉพาะวันก็ได้</p></div></div><form id="v273TrainingRangeForm" class="form-grid"><label class="wide">ผู้ฝึก<select name="trainee_identity" required><option value="">เลือกจากทะเบียนผู้ฝึก</option>${directoryOptions}</select></label><label>พี่เลี้ยง<select name="mentor_staff_id" required><option value="">เลือกพี่เลี้ยง</option>${people.map(person => `<option value="${esc(person.id)}">${esc(staffName(person))}</option>`).join('')}</select></label><label>วันที่เริ่ม<input type="date" name="start_date" required value="${esc((st()?.positionMonthKey || st()?.monthKey || new Date().toISOString().slice(0,7))+'-01')}"></label><label>วันที่สิ้นสุด<input type="date" name="end_date" required value="${esc((st()?.positionMonthKey || st()?.monthKey || new Date().toISOString().slice(0,7))+'-01')}"></label><label class="wide">หมายเหตุ<input name="note" placeholder="เช่น ฝึก Blood Bank สัปดาห์แรก"></label><button class="primary-btn wide" type="submit">บันทึกช่วงพี่เลี้ยง</button></form></div></div><div class="grid grid-2"><div class="card"><div class="section-title"><div><h2>ทะเบียนน้องใหม่ / Intern</h2><p>รายชื่อในส่วนนี้จะปรากฏในแถบลากวางของหน้าจัดตำแหน่ง</p></div><span class="badge blue">${directory.length} รายชื่อ</span></div><div class="table-wrap"><table><thead><tr><th>ผู้ฝึก</th><th>ประเภท</th><th>หมายเหตุ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>${directory.length?directory.map(row => `<tr><td><b>${esc(row.trainee_staff_id ? staffName(row.trainee_staff_id) : row.trainee_name)}</b></td><td>${esc(row.trainee_type === 'intern' ? 'Intern' : 'น้องใหม่')}</td><td>${esc(row.note || '-')}</td><td><span class="badge ${row.active===false?'black':'green'}">${row.active===false?'ปิดใช้งาน':'ใช้งาน'}</span></td><td>${row.active===false?'-':`<button type="button" class="tiny-btn danger" data-v273-deactivate-directory="${esc(row.id)}">ปิดใช้งาน</button>`}</td></tr>`).join(''):'<tr><td colspan="5">ยังไม่มีรายชื่อ</td></tr>'}</tbody></table></div></div><div class="card"><div class="section-title"><div><h2>ประวัติช่วงพี่เลี้ยง</h2><p>ปิดใช้งานได้โดยไม่ลบประวัติเดิม</p></div><span class="badge blue">${assignments.length} รายการ</span></div><div class="table-wrap"><table><thead><tr><th>ผู้ฝึก</th><th>ประเภท</th><th>พี่เลี้ยง</th><th>ช่วงวันที่</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>${assignments.length?assignments.map(row => `<tr><td><b>${esc(traineeLabel(row))}</b><br><small>${esc(row.note || '')}</small></td><td>${esc(traineeType(row))}</td><td>${esc(staffName(row.mentor_staff_id))}</td><td>${esc(normDate(row.start_date))}<br>ถึง ${esc(normDate(row.end_date))}</td><td><span class="badge ${row.active===false?'black':'green'}">${row.active===false?'ปิดใช้งาน':'ใช้งาน'}</span></td><td>${row.active===false?'-':`<button type="button" class="tiny-btn danger" data-v273-deactivate-training="${esc(row.id)}">ปิดใช้งาน</button>`}</td></tr>`).join(''):'<tr><td colspan="6">ยังไม่มีข้อมูล</td></tr>'}</tbody></table></div></div></div></div>`;
   }
   async function submitDirectoryForm(form){
@@ -818,6 +836,34 @@ async function v651PublishCurrentPlan(key){
     if (slotInput) { event.stopImmediatePropagation(); saveSlotSetting(slotInput); }
   },true);
   document.addEventListener('click',function(event){
+    if (event.target?.closest?.('[data-v691-retry-intern]')) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      if (st()?.traineeDirectoryLoadingV273 || st()?.trainingLoadRequestedV273) return;
+      const btn = event.target.closest('[data-v691-retry-intern]');
+      if(btn) {btn.disabled=true;btn.textContent='กำลังลองใหม่…';}
+      if (st()) {
+        st().traineeDirectoryLoadedV273 = false;
+        st().traineeDirectoryErrorV273 = '';
+        st().traineeTrainingErrorV691 = '';
+        st().trainingLoadAttemptedV691 = true;
+        st().trainingLoadRequestedV273 = true;
+      }
+      Promise.allSettled([
+        loadTraineeDirectory(true),
+        window.cnmiV271?.loadTrainingAssignments?.({force:true}) || Promise.resolve([])
+      ]).then(results => {
+        if (st()) {
+          if (results[1].status==='rejected' || !st().trainingAssignmentsLoadedAtV271)
+            st().traineeTrainingErrorV691 = friendly(results[1].reason || new Error('ข้อมูลพี่เลี้ยงยังไม่พร้อม'));
+          else st().traineeTrainingErrorV691 = '';
+          if (results[0].status==='rejected') st().traineeDirectoryErrorV273 = friendly(results[0].reason);
+        }
+      }).finally(() => {
+        if (st()) st().trainingLoadRequestedV273 = false;
+        if (st()?.page==='internManagement') safeRender();
+      });
+      return;
+    }
     const saveRoster = event.target?.closest?.('[data-save-roster]');
     if (saveRoster && document.querySelector('.v273-roster-sheet')) { event.preventDefault(); event.stopImmediatePropagation(); saveAllRosterFromGrid('draft'); return; }
     const publishRoster = event.target?.closest?.('[data-publish-roster]');

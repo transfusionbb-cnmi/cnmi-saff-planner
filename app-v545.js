@@ -872,7 +872,7 @@ async function resolveLoginIdentifier(loginId) {
   const { data, error } = await sb
     .from('staff_profiles')
     .select('email, login_name, is_active')
-    .ilike('login_name', username)
+    .eq('login_name', username)
     .maybeSingle();
 
   if (error) throw new Error(error.message || 'ค้นหาชื่อผู้ใช้ไม่สำเร็จ');
@@ -1145,7 +1145,7 @@ function bindGlobalEvents() {
     const loginName = String($('recoveryLoginName')?.value || '').trim();
     const password = $('newPassword').value;
     if (!loginName) return showToast('กรุณาตั้งชื่อผู้ใช้');
-    if (!/^[a-zA-Z0-9._-]+$/.test(loginName)) return showToast('ชื่อผู้ใช้ใช้ได้เฉพาะอังกฤษ ตัวเลข จุด ขีดกลาง หรือขีดล่าง');
+    if (!/^[^\s\x00-\x1f]{6,50}$/u.test(loginName)) return showToast('Username อย่างน้อย 6 ตัว ไม่มีช่องว่าง');
     if (!password) return showToast('กรุณากรอกรหัสผ่านใหม่');
 
     const { data: beforeUpdate } = await sb.auth.getSession();
@@ -4527,7 +4527,7 @@ async function resolveLoginIdentifier(loginId) {
   const { data, error } = await sb
     .from('staff_profiles')
     .select('email, login_name, is_active')
-    .ilike('login_name', username)
+    .eq('login_name', username)
     .limit(2);
   if (error) throw new Error(error.message || 'ค้นหาชื่อผู้ใช้ไม่สำเร็จ');
   const rows = data || [];
@@ -4856,7 +4856,7 @@ function bindGlobalEvents() {
     const loginName = String($('recoveryLoginName')?.value || '').trim();
     const password = $('newPassword').value;
     if (!loginName) return showToast('กรุณาตั้งชื่อผู้ใช้', { tone:'error' });
-    if (!/^[a-zA-Z0-9._-]+$/.test(loginName)) return showToast('ชื่อผู้ใช้ใช้ได้เฉพาะอังกฤษ ตัวเลข จุด ขีดกลาง หรือขีดล่าง', { tone:'error' });
+    if (!/^[^\s\x00-\x1f]{6,50}$/u.test(loginName)) return showToast('Username อย่างน้อย 6 ตัว ไม่มีช่องว่าง', { tone:'error' });
     if (!password) return showToast('กรุณากรอกรหัสผ่านใหม่', { tone:'error' });
     const { data: beforeUpdate } = await sb.auth.getSession();
     const recoveryEmail = beforeUpdate?.session?.user?.email || state.session?.user?.email || '';
@@ -5122,8 +5122,10 @@ function bindGlobalEvents() {
     const raw = s(loginId);
     if (!raw) throw new Error('กรุณากรอกชื่อผู้ใช้หรืออีเมล');
 
+    // The UI's explicit Username mode takes priority, even if the username contains @.
+    const usernameMode = document.getElementById('loginForm')?.dataset?.v669LoginMode === 'username';
     // Email login: ส่งเข้า Supabase Auth ตรง ๆ ตามเดิม
-    if (raw.includes('@')) {
+    if (raw.includes('@') && !usernameMode) {
       const email = low(raw);
       if (!requireMahidolEmail(email)) throw new Error('ใช้ได้เฉพาะอีเมล @mahidol.ac.th');
       return email;
@@ -5131,13 +5133,25 @@ function bindGlobalEvents() {
 
     // Username login: หา email ที่ผูกกับ login_name ใน staff_profiles ก่อน แล้วค่อยนำ email ไป Auth
     const username = low(raw);
-    if (!/^[a-zA-Z0-9._-]{1,30}$/.test(username)) throw new Error('ชื่อผู้ใช้ใช้ได้เฉพาะอังกฤษ ตัวเลข จุด ขีดกลาง หรือขีดล่าง');
+    if (!/^[^\s\x00-\x1f]{1,50}$/u.test(username)) throw new Error('Username ห้ามมีช่องว่างหรืออักขระควบคุม');
+    // New literal resolver supports symbols such as %, _, #, @ without LIKE wildcards.
+    try {
+      const exact = await sb.rpc('resolve_login_identifier_v692',{p_identifier:username});
+      if(!exact.error && exact.data) {
+        if(!requireMahidolEmail(exact.data))throw new Error('บัญชีนี้ไม่ได้ใช้อีเมล Mahidol กรุณาติดต่อ Admin');
+        return low(exact.data);
+      }
+      if(exact.error && /DUPLICATE_LOGIN_NAME/.test(String(exact.error.message||'')))
+        throw new Error('ชื่อผู้ใช้นี้ซ้ำในระบบ กรุณาให้ Admin ตรวจบัญชี');
+    } catch(e) {
+      if(/ซ้ำในระบบ|ไม่ได้ใช้อีเมล/.test(String(e.message||'')))throw e;
+    }
 
     try {
       const q = await sb
         .from('staff_profiles')
         .select('email, login_name, is_active')
-        .ilike('login_name', username)
+        .eq('login_name', username)
         .limit(2);
       if (!q.error) {
         const rows = q.data || [];
@@ -5370,7 +5384,7 @@ function bindGlobalEvents() {
       e.preventDefault();
       const loginName = s($('recoveryLoginName')?.value); const password = $('newPassword').value;
       if (!loginName) return showToast('กรุณาตั้งชื่อผู้ใช้', { tone:'error' });
-      if (!/^[a-zA-Z0-9._-]+$/.test(loginName)) return showToast('ชื่อผู้ใช้ใช้ได้เฉพาะอังกฤษ ตัวเลข จุด ขีดกลาง หรือขีดล่าง', { tone:'error' });
+      if (!/^[^\s\x00-\x1f]{6,50}$/u.test(loginName)) return showToast('Username อย่างน้อย 6 ตัว ไม่มีช่องว่าง', { tone:'error' });
       if (!password) return showToast('กรุณากรอกรหัสผ่านใหม่', { tone:'error' });
       const { data: beforeUpdate } = await sb.auth.getSession();
       const recoveryEmail = beforeUpdate?.session?.user?.email || state.session?.user?.email || '';
@@ -6319,15 +6333,11 @@ function bindGlobalEvents() {
     const loginName = String(fd.get('login_name') || '').trim().toLowerCase();
     const password = String(fd.get('password') || '');
     const password2 = String(fd.get('password2') || '');
-    if (loginName && !/^[a-zA-Z0-9._-]{1,30}$/.test(loginName)) return showToast('Username ใช้ได้เฉพาะอังกฤษ ตัวเลข จุด ขีดกลาง หรือขีดล่าง', { tone:'error' });
+    if (loginName && !/^[^\s\x00-\x1f]{6,50}$/u.test(loginName)) return showToast('Username ต้องมีอย่างน้อย 6 ตัวและไม่มีช่องว่าง', { tone:'error' });
     if (password || password2) { if (password.length < 6) return showToast('Password อย่างน้อย 6 ตัวอักษร', { tone:'error' }); if (password !== password2) return showToast('Password ไม่ตรงกัน', { tone:'error' }); }
     if (loginName && loginName !== String(state.profile?.login_name || '').toLowerCase()) {
-      let res = await sb.from('staff_profiles').update({ login_name: loginName }).eq('id', state.profile.id);
-      if (res.error) {
-        let r = await sb.rpc('set_initial_login_name_v56', { p_email: state.profile.email, p_login_name: loginName });
-        if (r.error) r = await sb.rpc('set_initial_login_name_v44', { p_email: state.profile.email, p_login_name: loginName });
-        if (r.error) return showToast(r.error.message || res.error.message, { tone:'error' });
-      }
+      const res = await sb.rpc('set_initial_login_name_v692', { p_login_name: loginName });
+      if (res.error) return showToast(res.error.message || 'บันทึก Username ไม่สำเร็จ', { tone:'error' });
     }
     if (password) { const r = await sb.auth.updateUser({ password }); if (r.error) return showToast(r.error.message, { tone:'error' }); }
     await loadAllData(); renderPage(); showToast('บันทึกข้อมูลบัญชีแล้ว');
@@ -6368,7 +6378,7 @@ function bindGlobalEvents() {
         <div class="profile-info-list compact-info"><div><span>ชื่อ</span><b>${escapeHtml(p.nickname || p.full_name || '-')}</b></div><div><span>Email</span><b>${escapeHtml(p.email || '-')}</b></div><div><span>รหัสพนักงาน</span><b>${escapeHtml(p.employee_code || '-')}</b></div></div>
         <form id="v161ForceAccountForm" class="form-grid compact-form">
           <label>Username ใหม่ <input name="login_name" value="${escapeHtml(recommended)}" placeholder="เช่น gift123 หรือรหัสพนักงาน" autocomplete="username" required></label>
-          <label>Password ใหม่ <input name="password" type="password" placeholder="อย่างน้อย 8 ตัวอักษร" autocomplete="new-password" required></label>
+          <label>Password ใหม่ <input name="password" type="password" placeholder="อย่างน้อย 6 ตัวอักษร" autocomplete="new-password" required></label>
           <label>ยืนยัน Password ใหม่ <input name="password2" type="password" placeholder="กรอกซ้ำ" autocomplete="new-password" required></label>
           <button class="primary-btn wide" type="submit">บันทึกและเริ่มใช้งาน</button>
         </form>
@@ -6383,17 +6393,14 @@ function bindGlobalEvents() {
     const password = String(fd.get('password') || '');
     const password2 = String(fd.get('password2') || '');
     if (!loginName) return showToast('กรุณาตั้ง Username', { tone:'error' });
-    if (!/^[a-zA-Z0-9._-]{2,30}$/.test(loginName)) return showToast('Username ใช้ได้เฉพาะอังกฤษ ตัวเลข จุด ขีดกลาง หรือขีดล่าง 2–30 ตัว', { tone:'error' });
-    if (password.length < 6) return showToast('Password อย่างน้อย 8 ตัวอักษร', { tone:'error' });
+    if (!/^[^\s\x00-\x1f]{6,50}$/u.test(loginName)) return showToast('Username ต้องมีอย่างน้อย 6 ตัว ไม่เกิน 50 ตัว และไม่มีช่องว่าง', { tone:'error' });
+    if (password.length < 6) return showToast('Password อย่างน้อย 6 ตัวอักษร', { tone:'error' });
     if (password !== password2) return showToast('Password ไม่ตรงกัน', { tone:'error' });
+    if (password === v161DefaultPassword(state.profile?.employee_code)) return showToast('รหัสผ่านใหม่ต้องไม่ซ้ำรหัสเริ่มต้น', { tone:'error' });
     setBusy(true, 'กำลังบันทึก Username / Password');
     try {
-      let r = await sb.rpc('set_initial_login_name_v56', { p_email: state.profile.email, p_login_name: loginName });
-      if (r.error) r = await sb.rpc('set_initial_login_name_v44', { p_email: state.profile.email, p_login_name: loginName });
-      if (r.error) {
-        const direct = await sb.from('staff_profiles').update({ login_name: loginName }).eq('id', state.profile.id);
-        if (direct.error) throw r.error || direct.error;
-      }
+      const loginUpdate = await sb.rpc('set_initial_login_name_v692', { p_login_name: loginName });
+      if(loginUpdate.error) throw loginUpdate.error;
       const authUpdate = await sb.auth.updateUser({ password });
       if (authUpdate.error) throw authUpdate.error;
       const profileUpdate = await sb.from('staff_profiles').update({ is_first_login:false, must_change_password:false, force_password_change:false, first_login_completed_at:new Date().toISOString() }).eq('id', state.profile.id);
@@ -7083,7 +7090,7 @@ function bindGlobalEvents() {
       <div class="card account-settings-card">
         <div class="section-title"><div><h3>ตั้งค่าบัญชี</h3><p class="hint">รวมไว้ในหน้าเดียวกับข้อมูลส่วนตัว เพื่อลดเมนูซ้ำซ้อน</p></div></div>
         <form id="directAccountForm" class="form-grid compact-form">
-          <label>Username ใหม่ <input name="login_name" value="${esc(p.login_name || '')}" placeholder="เช่น gift123 หรือรหัสพนักงาน" autocomplete="username"><span class="hint">ใช้ตัวอักษรอังกฤษ ตัวเลข จุด ขีดกลาง หรือขีดล่าง</span></label>
+          <label>Username ใหม่ <input name="login_name" value="${esc(p.login_name || '')}" placeholder="เช่น gift123 หรือรหัสพนักงาน" autocomplete="username"><span class="hint">Username อย่างน้อย 6 ตัว ใช้ตัวเลข ตัวอักษร หรืออักขระพิเศษได้ โดยไม่เว้นวรรค</span></label>
           <label>Password ใหม่ <input name="password" type="password" placeholder="เว้นว่างถ้าไม่เปลี่ยน" autocomplete="new-password"></label>
           <label>ยืนยัน Password ใหม่ <input name="password2" type="password" placeholder="กรอกซ้ำ" autocomplete="new-password"></label>
           <button class="primary-btn wide" type="submit">บันทึก Username / Password</button>
@@ -7516,7 +7523,7 @@ function bindGlobalEvents() {
         <div class="card account-settings-card v165-account-settings-card">
           <div class="section-title"><div><h3>ตั้งค่าบัญชี</h3><p class="hint">รวมไว้ในหน้าเดียวกับข้อมูลส่วนตัว เพื่อลดเมนูซ้ำซ้อน</p></div></div>
           <form id="directAccountForm" class="form-grid compact-form account-form-grid v165-account-form">
-            <label>Username ใหม่ <input name="login_name" value="${esc165(p.login_name || '')}" placeholder="เช่น gift123 หรือรหัสพนักงาน" autocomplete="username"><span class="hint">ใช้ตัวอักษรอังกฤษ ตัวเลข จุด ขีดกลาง หรือขีดล่าง</span></label>
+            <label>Username ใหม่ <input name="login_name" value="${esc165(p.login_name || '')}" placeholder="เช่น gift123 หรือรหัสพนักงาน" autocomplete="username"><span class="hint">Username อย่างน้อย 6 ตัว ใช้ตัวเลข ตัวอักษร หรืออักขระพิเศษได้ โดยไม่เว้นวรรค</span></label>
             <label>Password ใหม่ <input name="password" type="password" placeholder="เว้นว่างถ้าไม่เปลี่ยน" autocomplete="new-password"></label>
             <label>ยืนยัน Password ใหม่ <input name="password2" type="password" placeholder="กรอกซ้ำ" autocomplete="new-password"></label>
             <button class="primary-btn wide" type="submit">บันทึก Username / Password</button>

@@ -6071,6 +6071,7 @@ try {
   function updateMode(next, { focus = false } = {}) {
     const previous = mode;
     mode = next === 'username' ? 'username' : 'email';
+    form.dataset.v669LoginMode = mode;
     saveMode(mode);
     if (submitRestore) { clearTimeout(submitRestore); submitRestore = null; }
     input.setCustomValidity('');
