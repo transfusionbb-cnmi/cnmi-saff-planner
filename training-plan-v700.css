@@ -1,0 +1,29 @@
+/* CNMI v700 Training & Mentor planner (scoped; does not override legacy roster/OT CSS). */
+.v700-page,.v700-day-panel{font-size:14px;color:#18374e}.v700-page{display:grid;gap:14px}
+.v700-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.v700-head h2,.v700-head h3{margin:0 0 5px}.v700-head p{margin:0;color:#52667b}
+.v700-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(350px,1fr);gap:14px}
+.v700-page .card,.v700-day-panel{border:1px solid #dae5ee;border-radius:14px;padding:16px;background:#fff;min-width:0}
+.v700-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.v700-form label,.v700-controls label,.v700-mentor-line label{display:grid;gap:4px;min-width:0;font-weight:600}
+.v700-form .wide{grid-column:1/-1}.v700-form select,.v700-form input,.v700-controls input,.v700-controls select,.v700-mentor-line select{box-sizing:border-box;min-width:0;width:100%;padding:9px;border:1px solid #c5d7e5;background:white;color:#13314e;border-radius:8px;font:inherit}
+.v700-form button,.v700-mentor-line button{padding:9px 12px;border-radius:9px;cursor:pointer}
+.v700-actions{display:flex;gap:8px;flex-wrap:wrap}.v700-help{margin:7px 0 12px;color:#49657c;font-size:12px}
+.v700-scroll{width:100%;overflow:auto}.v700-table{border-collapse:collapse;width:100%;min-width:580px;font-size:12px}
+.v700-table th,.v700-table td{text-align:left;padding:9px;border-bottom:1px solid #e4ebf1;vertical-align:middle}
+.v700-table td small{display:block;color:#607286}.v700-table button{padding:5px 8px;background:#eef7ff;border:1px solid #c1d9f0;border-radius:7px}
+.v700-pill{display:inline-block;font-size:11px;border-radius:999px;padding:3px 8px;font-weight:700;background:#e9f3ff;color:#1b5a90}
+.v700-pill.regular{background:#e1f7e9;color:#147044}.v700-pill.leave{background:#ffe8e5;color:#a32b25}
+.v700-warning{padding:11px;border-radius:9px;background:#fff2e9;border:1px solid #ffd0b0;color:#8d3419}
+.v700-controls{display:flex;flex-wrap:wrap;gap:9px;align-items:end;margin:12px 0}.v700-controls label{flex:1;min-width:160px}
+.v700-trainee-list{display:grid;gap:8px}.v700-person{border:1px solid #d2e3ee;background:#f9fcff;border-radius:10px;padding:11px;min-width:0}
+.v700-person.v700-alert{background:#fff6f4;border-color:#edc3b9}.v700-person-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.v700-person-top small{display:block;color:#526f86;margin-top:3px}.v700-mentor-line{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin-top:8px}
+.v700-mentor-line label{flex:1;min-width:190px}.v700-mentor-line button{border:1px solid #a8cde4;background:#e6f4ff;color:#114e79;font-weight:700}
+.v700-mentor-line button:disabled,.v700-mentor-line select:disabled{opacity:.55;cursor:not-allowed}
+.v700-empty,.v700-note{font-size:12px;color:#5b7283;margin:5px 0}
+@media(max-width:850px){.v700-grid{grid-template-columns:1fr}.v700-form{grid-template-columns:1fr}.v700-head{align-items:flex-start}.v700-page,.v700-day-panel{font-size:13px}.v700-page .card,.v700-day-panel{padding:12px}.v700-mentor-line label{min-width:0;width:100%}}
+
+.v700-grid-mentorship{display:block;margin:3px 0 1px;color:#136a44;font-size:10px;font-weight:700;white-space:normal;line-height:1.25}
+
+.v700-quick{margin-top:12px;border:1px dashed #bad5e8;border-radius:10px;padding:12px;background:#f7fbff}.v700-quick>summary{font-weight:700;cursor:pointer;color:#1c638f}.v700-quick .v700-form{margin:12px 0 0}

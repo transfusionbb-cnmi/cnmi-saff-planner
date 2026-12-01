@@ -4684,10 +4684,8 @@ try {
         children:[
           {key:'position-plan',label:'จัดตำแหน่งรายเดือน',kind:'month',page:'positionMonth',requiresNav:'positionMonth'},
           {key:'position-master',label:'จัดการตำแหน่งหลัก',kind:'settings',page:'positionManagement',requiresNav:'positionManagement'},
-          {key:'intern-add',label:'เพิ่มรายชื่อผู้ฝึก',kind:'add',page:'internManagement',viewKey:'intern',view:'add',requiresNav:'internManagement'},
-          {key:'intern-mentor',label:'กำหนดช่วงพี่เลี้ยง',kind:'person',page:'internManagement',viewKey:'intern',view:'mentor',requiresNav:'internManagement'},
-          {key:'intern-list',label:'ทะเบียนผู้ฝึก',kind:'trainee',page:'internManagement',viewKey:'intern',view:'registry',requiresNav:'internManagement'},
-          {key:'intern-history',label:'ประวัติพี่เลี้ยง',kind:'history',page:'internManagement',viewKey:'intern',view:'history',requiresNav:'internManagement'}
+          // v700: one training workspace. Old /intern?section=mentor/registry/history deep links remain readable.
+          {key:'intern-add',label:'จัดการผู้ฝึกและแผนฝึก',kind:'trainee',page:'internManagement',viewKey:'intern',view:'add',requiresNav:'internManagement'}
         ]
       },
       {

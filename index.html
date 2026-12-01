@@ -16,14 +16,15 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=303" />
   <link rel="shortcut icon" href="favicon.ico?v=303" />
   <link rel="stylesheet" href="app-styles-v569.css?v=573" />
+  <link rel="stylesheet" href="training-plan-v700.css?v=700" />
   <script>
   /* V556 one-time mobile PWA recovery.
      If an older worker still controls this page, remove only CNMI Staff Planner
      workers/caches and reload once. Never hide the document while waiting. */
   (() => {
     'use strict';
-    const VERSION = '556';
-    const RECOVERY_KEY = 'cnmi-pwa-recovery-v556';
+    const VERSION = '700';
+    const RECOVERY_KEY = 'cnmi-pwa-recovery-v700';
     const result = { reloading: false, fromVersion: '' };
 
     if (!('serviceWorker' in navigator)) {
@@ -88,26 +89,27 @@
     })();
   })();
   </script>
-  <link rel="stylesheet" href="patch-v607-staff-physician-roster.css?v=607">
-  <link rel="stylesheet" href="patch-v612-doctor-role-month-board.css?v=613">
-  <link rel="stylesheet" href="patch-v615-physician-roster-calendar-today.css?v=615">
-  <link rel="stylesheet" href="patch-v616-physician-roster-staff-style.css?v=616">
-  <link rel="stylesheet" href="patch-v623-physician-consult-simple.css?v=623">
-  <link rel="stylesheet" href="patch-v624-physician-calendar-editor.css?v=624">
-  <link rel="stylesheet" href="patch-v625-physician-staffstyle-roster.css?v=629">
-  <link rel="stylesheet" href="patch-v630-staff-pdf-confirm-history.css?v=631" />
-  <link rel="stylesheet" href="patch-v631-admin-pdf-corrections.css?v=631" />
-<link rel="stylesheet" href="patch-v632-staff-summary-real-duty-counts.css?v=668" />
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
 
-<link rel="stylesheet" href="patch-v634-ot-reconcile.css?v=634" />
-  <link rel="stylesheet" href="patch-v636-fast-ot-confirm.css?v=636" />
-<link rel="stylesheet" href="patch-v637-hr-revision-workflow.css?v=668" />
-  <link rel="stylesheet" href="patch-v638-admin-hr-navigation.css?v=640" /><link rel="stylesheet" href="patch-v643-staff-claim-total.css?v=643"><link rel="stylesheet" href="patch-v668-ot-staff-details-clarity.css?v=668">
-  <link rel="stylesheet" href="patch-v657-focused-four-fixes.css?v=657">
-  <link rel="stylesheet" href="patch-v662-admin-reopen-ot-month.css?v=662">
-  <link rel="stylesheet" href="patch-v663-admin-ot-event-correction.css?v=663">
-  <link rel="stylesheet" href="patch-v669-login-identifier-choice.css?v=669">
+
+
+  
+
+  
+  
+  
+  
+  
+  <link rel="stylesheet" href="active-overrides-v700.css?v=700" />
 </head>
 <body>
   <div id="setupWarning" class="setup-warning hidden">
@@ -212,17 +214,19 @@
   <script defer src="app-bundle-v569-01.js?v=683"></script>
   <script defer src="app-bundle-v569-02.js?v=683"></script>
   <script defer src="app-bundle-v569-03.js?v=569"></script>
-  <script defer src="app-bundle-v569-04.js?v=697"></script>
-  <script defer src="app-bundle-v569-05.js?v=684"></script>
+  <script defer src="app-bundle-v569-04.js?v=700"></script>
+  <script defer src="app-bundle-v569-05.js?v=700"></script>
   <script defer src="app-bundle-v569-06.js?v=693"></script>
   <script defer src="app-bundle-v569-07.js?v=639"></script>
   <script defer src="app-bundle-v569-08.js?v=683"></script>
-  <script defer src="app-bundle-v569-09.js?v=613"></script>
+  <script defer src="app-bundle-v569-09.js?v=700"></script>
   <script defer src="app-bundle-v569-10.js?v=640"></script>
   <script defer src="app-patches-v682.js?v=692"></script>
   <script defer src="patch-v693-supabase-admin-email-sync.js?v=693"></script>
   <script defer src="patch-v694-repair-admin-auth-email.js?v=694"></script>
 
   <script defer src="patch-v697-effective-daily-position-start.js?v=697"></script>
+  <!-- v700 training module loaded after existing position/role compatibility layers. -->
+  <script defer src="training-plan-v700.js?v=700"></script>
 </body>
 </html>
