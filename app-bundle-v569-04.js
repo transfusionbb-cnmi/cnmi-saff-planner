@@ -1735,10 +1735,14 @@ async function v651PublishCurrentPlan(key){
       if(!employmentOverlapsMonth(p,monthKey))return false;
       if(!isActivePerson(p)&&!employmentEnd(p))return false; // คนที่กำหนดวันสิ้นสุดยังคงเห็นชื่อในเดือนประวัติเดิม
       const pid=normId(p?.id),nick=normName(p?.nickname),full=normName(p?.full_name);
-      if(traineeKeys.ids.has(pid)||(nick&&traineeKeys.names.has(nick))||(full&&traineeKeys.names.has(full)))return false;
+      // v697: a dated transition overrides ONLY the former new-staff hold
+      // once the effective date is reached; historical/mentor rows remain separate.
+      const start=dailyPositionStart(p),last=monthBounds(monthKey).last;
+      const becomesRegular=!!(start && start<=last && window.cnmiV697?.eligibleInMonth?.(p,monthKey));
+      if(!becomesRegular && (traineeKeys.ids.has(pid)||(nick&&traineeKeys.names.has(nick))||(full&&traineeKeys.names.has(full))))return false;
+      if(window.cnmiV697?.eligibleInMonth)return window.cnmiV697.eligibleInMonth(p,monthKey);
       if(explicitFalse(p?.daily_position_enabled))return false;
       if(String(p?.position_training_status||'ใช้งานปกติ').trim()!=='ใช้งานปกติ')return false;
-      const start=dailyPositionStart(p),last=monthBounds(monthKey).last;
       if(start&&start>last)return false;
       return true;
     });
@@ -1899,7 +1903,9 @@ async function v651PublishCurrentPlan(key){
   /* ----- slot settings ----- */
   function slotSetting(date){return(S()?.manualDaySlotSettingsV273||[]).find(r=>normDate(r?.work_date)===normDate(date))||null;}
   function actualPositionCount(rows,date){
-    const allowed=new Set(normalPositionStaff(date.slice(0,7)).map(p=>normId(p.id)));
+    const allowed=new Set(normalPositionStaff(date.slice(0,7)).filter(p=>
+      !window.cnmiV697?.eligibleOn || window.cnmiV697.eligibleOn(p,date)
+    ).map(p=>normId(p.id)));
     return new Set(rows.filter(r=>normDate(r?.work_date)===normDate(date)&&r.staff_id&&allowed.has(normId(r.staff_id))&&r.position_code).map(r=>normId(r.staff_id))).size;
   }
   function ensureSlotLoad(key){
@@ -1923,7 +1929,8 @@ async function v651PublishCurrentPlan(key){
     if(isWeekendSafe(date)||isHolidaySafe(date))return `<td class="v275-position-day off"></td>`;
     const leave=leaveOn(person.id,date,{hideNoDuty:true});
     const row=positionRow(rows,person.id,date),code=row?.position_code||'';
-    const allowed=dailyPositionOn(person,date),life=lifecycleLabel(person,date);
+    const allowed=dailyPositionOn(person,date) &&
+      (window.cnmiV697?.eligibleOn ? window.cnmiV697.eligibleOn(person,date) : true),life=lifecycleLabel(person,date);
     const leaveType=leave?leaveText(leave):'';
     const leaveClassName=leave?leaveClass(leave):'';
     const leaveAttrs=leave?` data-v291-leave-label="${esc(leaveType)}" title="${esc(`${leaveType} · Admin ยังเลือกตำแหน่งหรือเว้นว่างได้`)}"`:'';
@@ -1935,6 +1942,10 @@ async function v651PublishCurrentPlan(key){
   }
   function traineeCell(item,date,rows,editable){
     if(isWeekendSafe(date)||isHolidaySafe(date))return `<td class="v275-position-day off"></td>`;
+    // v697: stop rendering a duplicate trainee assignment after regular start.
+    const linked=(S()?.staff||[]).find(p=>normId(p?.id)===normId(item.linkedStaffId||item.staffId||''));
+    if(linked?.daily_position_start_date && window.cnmiV697?.eligibleOn?.(linked,date))
+      return `<td class="v275-position-day trainee"><small>เริ่มจัดตำแหน่งปกติ</small></td>`;
     const leave=item.staffId?leaveOn(item.staffId,date,{hideNoDuty:true}):null;if(leave)return `<td class="v275-position-day leave">${leaveBadge(leave)}</td>`;
     const a=assignmentFor(item.identity,date),mentorId=a?.mentor_staff_id||'',mrow=mentorId?positionRow(rows,mentorId,date):null,mcode=mrow?.position_code||'',bad=mentorId&&(leaveOn(mentorId,date,{hideNoDuty:true})||!mrow);
     if(!editable){return `<td class="v275-position-day trainee ${bad?'bad':''}" data-date="${esc(date)}">${mentorId?`<b>${bad?'กรุณาเลือกพี่เลี้ยงแทน':`ติดตาม ${esc(staffName(mentorId))}`}</b>${mcode?`<button type="button" class="v275-position-pill" data-v275-job="${esc(mcode)}">${esc(mcode)}</button>`:''}`:'<span class="muted">ยังไม่กำหนดพี่เลี้ยง</span>'}<small>ไม่นับ Slot</small></td>`;}
@@ -1972,7 +1983,9 @@ async function v651PublishCurrentPlan(key){
   }
   function renderStaffPosition(){
     const key=S()?.positionMonthViewKey||S()?.monthKey||new Date().toISOString().slice(0,7);schedulePositionLoads(key);const rows=positionRows(key);
-    return `<div class="v275-page"><div class="card"><div class="section-title"><div><h2>ตารางตำแหน่งกลางวัน รายเดือน</h2><p class="hint">เลื่อนแนวนอนได้โดยคอลัมน์เจ้าหน้าที่และสรุปตำแหน่งจะคงอยู่</p></div><span class="badge blue">อ่านอย่างเดียว</span></div><div class="toolbar"><label>เดือน <input type="month" id="positionMonthViewInput" value="${esc(key)}"></label></div></div>${positionMatrix(key,rows,false)}</div>`;
+    const pending=!(rows||[]).some(r=>!!r?.position_code);
+    const pendingNotice=pending ? `<div class="notice v697-position-pending" style="margin:10px 0;padding:10px 12px;border-radius:10px;">เดือนนี้ยังไม่มีการบันทึกตำแหน่งกลางวันจริงของเจ้าหน้าที่ • ตารางนี้เป็นแบบอ่านอย่างเดียว ต้องให้ Admin จัดตำแหน่งก่อน</div>` : '';
+    return `<div class="v275-page">${pendingNotice}<div class="card"><div class="section-title"><div><h2>ตารางตำแหน่งกลางวัน รายเดือน</h2><p class="hint">เลื่อนแนวนอนได้โดยคอลัมน์เจ้าหน้าที่และสรุปตำแหน่งจะคงอยู่</p></div><span class="badge blue">อ่านอย่างเดียว</span></div><div class="toolbar"><label>เดือน <input type="month" id="positionMonthViewInput" value="${esc(key)}"></label></div></div>${positionMatrix(key,rows,false)}</div>`;
   }
   async function savePosition(cell,code){
     const date=normDate(cell?.dataset?.date),staffId=normId(cell?.dataset?.staffId),status=cell?.querySelector('[data-v275-status]');if(!date||!staffId||!DB())return;if(status)status.textContent='กำลังบันทึก…';

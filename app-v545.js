@@ -1586,7 +1586,7 @@ function positionEligible(staff, positionCode) {
 }
 function positionCandidateOk(staff, positionRow, date=todayStr()) {
   const eligibilityKey = positionRow.eligibility_code || positionRow.code || positionRow.position_code;
-  return isDailyPositionEnabled(staff)
+  return (window.cnmiV697?.eligibleOn ? window.cnmiV697.eligibleOn(staff,date) : isDailyPositionEnabled(staff))
     && !isActiveLeaveOn(staff.id, date)
     && positionRuleOk(staff, positionRow.main_rule)
     && positionEligible(staff, eligibilityKey);
@@ -1635,7 +1635,7 @@ function reviewRowForStaff(staff, date, reason='ต้องเลือกต�
   };
 }
 function dailyWorkingStaff(date) {
-  return orderedStaff(state.staff.filter(s => isDailyPositionEnabled(s) && !isActiveLeaveOn(s.id, date)));
+  return orderedStaff(state.staff.filter(s => (window.cnmiV697?.eligibleOn ? window.cnmiV697.eligibleOn(s,date) : isDailyPositionEnabled(s)) && !isActiveLeaveOn(s.id, date)));
 }
 function positionSortIndex(code, date=todayStr()) {
   const base = positionBaseCode(code);
@@ -15023,11 +15023,11 @@ function bindGlobalEvents() {
       return ((c.byCode?.[code] || 0) * 120) + ((c.byZone?.[zone] || 0) * 35) + ((c.total || 0) * 18) + ((c.load || 0) * 12);
     }
   }
-  function monthlyCandidateOk228(staff, position){
+  function monthlyCandidateOk228(staff, position, date){
     if (!staff || !position) return false;
     try {
       const eligibilityKey = position.eligibility_code || position.code || position.position_code;
-      return isDailyPositionEnabled(staff)
+      return (window.cnmiV697?.eligibleOn ? window.cnmiV697.eligibleOn(staff,date) : isDailyPositionEnabled(staff))
         && positionRuleOk(staff, position.main_rule)
         && positionEligible(staff, eligibilityKey);
     } catch (_) { return false; }
@@ -15079,7 +15079,7 @@ function bindGlobalEvents() {
   function weeklyAvailableStaff228(date){
     const weekDates = weekDatesForDate228(date);
     return orderedStaff((state.staff || []).filter(s => {
-      try { return isDailyPositionEnabled(s) && !isFullWeekUnavailable228(s.id, weekDates); }
+      try { return (window.cnmiV697?.eligibleOn ? window.cnmiV697.eligibleOn(s,date) : isDailyPositionEnabled(s)) && !isFullWeekUnavailable228(s.id, weekDates); }
       catch (_) { return false; }
     }));
   }
@@ -15119,12 +15119,12 @@ function bindGlobalEvents() {
     });
   }
   function chooseForPosition228(position, date, pool, used, counts, rows){
-    const candidates = (pool || []).filter(st => !used.has(String(st.id)) && monthlyCandidateOk228(st, position));
+    const candidates = (pool || []).filter(st => !used.has(String(st.id)) && monthlyCandidateOk228(st, position, date));
     candidates.sort((a,b) => monthPositionScore228(a, position, counts, rows, date) - monthPositionScore228(b, position, counts, rows, date) || compareStaffOrder(a,b));
     return candidates[0] || null;
   }
   function choosePositionForStaff228(staff, date, templates, counts, rows, preferBloodBank){
-    const usable = (templates || []).filter(p => monthlyCandidateOk228(staff, p));
+    const usable = (templates || []).filter(p => monthlyCandidateOk228(staff, p, date));
     if (!usable.length) return null;
     usable.sort((a,b) => {
       if (preferBloodBank) {
@@ -15166,7 +15166,7 @@ function bindGlobalEvents() {
     });
     const remaining = weekStaff.filter(st => !used.has(String(st.id)));
     remaining.forEach(st => {
-      const available = unfilledTemplates.filter(p => monthlyCandidateOk228(st, p));
+      const available = unfilledTemplates.filter(p => monthlyCandidateOk228(st, p, firstDate));
       const p = choosePositionForStaff228(st, firstDate, available, counts, rows, false);
       if (p) {
         used.add(String(st.id));
@@ -15205,21 +15205,32 @@ function bindGlobalEvents() {
     seedFiscalCounts228(monthKey, counts);
     const weekMap = weekWorkDateMap228(monthKey);
     Array.from(weekMap.entries()).sort((a,b) => a[1][0].localeCompare(b[1][0])).forEach(([wk, weekDates]) => {
-      const weekStaff = orderedStaff((state.staff || []).filter(s => {
-        try { return isDailyPositionEnabled(s) && !isFullWeekUnavailable228(s.id, weekDates); }
-        catch (_) { return false; }
+      // v697: split a transition week by the effective staff set. A person who
+      // starts on Thursday must never be generated for Monday-Wednesday.
+      const availableOn = date => orderedStaff((state.staff || []).filter(s => {
+        try {
+          return (window.cnmiV697?.eligibleOn ? window.cnmiV697.eligibleOn(s,date) : isDailyPositionEnabled(s))
+            && !isFullWeekUnavailable228(s.id, weekDates);
+        } catch (_) { return false; }
       }));
-      if (!weekStaff.length) return;
-      const normalDates = weekDates.filter(d => !hasOuting(d));
-      const normalAssignments = normalDates.length ? buildNormalWeekAssignment228(normalDates, weekStaff, counts, rows, serialMap) : [];
-      weekDates.forEach(date => {
-        if (hasOuting(date)) {
-          addOutingDayRows228(date, weekStaff, rows, counts, serialMap);
-          return;
-        }
-        normalAssignments.forEach(item => {
-          if (item.review) rows.push(reviewRow228(item.staff, date, item.reason));
-          else addPlannedRow228(rows, counts, serialMap, item.staff, date, item.position);
+      let segments=[];
+      weekDates.forEach(date=>{
+        const group=availableOn(date),signature=group.map(x=>String(x.id)).join('|');
+        const last=segments[segments.length-1];
+        if(last && last.signature===signature)last.dates.push(date);
+        else segments.push({signature,dates:[date],staff:group});
+      });
+      segments.forEach(segment=>{
+        const group=segment.staff;
+        if(!group.length)return;
+        const normalDates=segment.dates.filter(d=>!hasOuting(d));
+        const assignments=normalDates.length ? buildNormalWeekAssignment228(normalDates,group,counts,rows,serialMap) : [];
+        segment.dates.forEach(date=>{
+          if(hasOuting(date)){addOutingDayRows228(date,group,rows,counts,serialMap);return;}
+          assignments.forEach(item=>{
+            if(item.review)rows.push(reviewRow228(item.staff,date,item.reason));
+            else addPlannedRow228(rows,counts,serialMap,item.staff,date,item.position);
+          });
         });
       });
     });
@@ -15256,7 +15267,7 @@ function bindGlobalEvents() {
     const slots = expectedTemplatesForDate228(d).length;
     const assigned = assignedStaffByDate.get(d)?.size || 0;
     const fullWeekOut = Math.max(0, (state.staff || []).filter(s => {
-      try { return isDailyPositionEnabled(s) && isFullWeekUnavailable228(s.id, weekDatesForDate228(d)); } catch (_) { return false; }
+      try { return (window.cnmiV697?.eligibleOn ? window.cnmiV697.eligibleOn(s,d) : isDailyPositionEnabled(s)) && isFullWeekUnavailable228(s.id, weekDatesForDate228(d)); } catch (_) { return false; }
     }).length);
     const tone = assigned >= Math.min(available, slots) ? 'complete' : 'has-missing';
     const title = fullWeekOut ? `มีคนลาทั้งสัปดาห์ ${fullWeekOut} คน จึงลด Slot สัปดาห์นี้` : 'คนลาเฉพาะบางวันยังคงตำแหน่งประจำสัปดาห์';
