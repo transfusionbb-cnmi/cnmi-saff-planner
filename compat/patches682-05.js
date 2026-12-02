@@ -543,7 +543,7 @@ try {
   }
 
   // Initial member counts are hydrated without rebuilding the main form.
-  function versionChip(){document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(el=>{if(el.textContent!=='v671')el.textContent !== 'v709' && (el.textContent='v709');if(el.title!=='v671 แก้หน้าแอปค้าง คงระบบกิจกรรมแบ่งรอบ')el.title !== 'Staff Planner v709 · Performance & Modular Runtime' && (el.title='Staff Planner v709 · Performance & Modular Runtime');});}
+  function versionChip(){document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(el=>{if(el.textContent!=='v671')el.textContent !== 'v710' && (el.textContent='v710');if(el.title!=='v671 แก้หน้าแอปค้าง คงระบบกิจกรรมแบ่งรอบ')el.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (el.title='Staff Planner v710 · Performance & Modular Runtime');});}
   // V671 freeze fix: observe only direct page swaps, not the entire app subtree.
   // V654 called versionChip() from a subtree MutationObserver. Updating the chip
   // changed the observed DOM and could enter a mutation feedback loop with
@@ -709,8 +709,8 @@ try {
 
   function versionChipOnce() {
     document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(el => {
-      if (el.textContent.trim() === 'v671') el.textContent !== 'v709' && (el.textContent='v709');
-      if (el.title.includes('v671')) el.title !== 'Staff Planner v709 · Performance & Modular Runtime' && (el.title='Staff Planner v709 · Performance & Modular Runtime');
+      if (el.textContent.trim() === 'v671') el.textContent !== 'v710' && (el.textContent='v710');
+      if (el.title.includes('v671')) el.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (el.title='Staff Planner v710 · Performance & Modular Runtime');
     });
     enhanceAll(document);
   }
@@ -974,6 +974,7 @@ try {
         ${adminView ? `<label>โหมด<select data-v673-filter="mode">${opts('all','ทุกโหมด',filters.mode)}${opts('staff','Staff',filters.mode)}${opts('admin','Admin (ส่วนตัว)',filters.mode)}</select></label>` : ''}
         <label>ค้นหา<input type="search" data-v673-filter="search" value="${esc(filters.search)}" placeholder="ค้นหาชื่อ เมนู หรือสิ่งที่แก้"></label>
       </div>
+      ${S()?.auditReadErrorV710 ? '<div class="notice">โหลดประวัติจากฐานข้อมูลไม่สำเร็จ · ข้อมูลด้านล่างอาจยังไม่ล่าสุด กรุณาลองรีเฟรชหลัง 45 วินาที</div>' : ''}
       <div class="v673-results"><b>${rows.length}</b> รายการ${source.length > 250 ? ' · หน้าจออาจแสดงข้อมูลล่าสุดเพียงบางส่วน' : ''}</div>
       ${rows.length ? `<div class="v673-audit-table table-wrap"><table><thead><tr><th>วันเวลา</th><th>ใครเป็นผู้ทำ</th><th>ทำอะไร / เมนู</th><th>รายละเอียดสิ่งที่เปลี่ยน</th></tr></thead><tbody>${rows.map(rowHtml).join('')}</tbody></table></div><div class="v673-audit-cards">${rows.map(cardHtml).join('')}</div>` : '<div class="empty-state">ไม่มีประวัติตรงกับตัวกรองที่เลือก</div>'}
     </div>`;
@@ -1469,7 +1470,7 @@ try {
     // The older sidebar scripts keep displaying v568; show the deployed bundle
     // version so a user can confirm that the new fix actually reached the browser.
     document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(chip=>{
-      if (chip.textContent !== 'v682') { chip.textContent !== 'v709' && (chip.textContent='v709'); chip.title !== 'Staff Planner v709 · Performance & Modular Runtime' && (chip.title='Staff Planner v709 · Performance & Modular Runtime'); }
+      if (chip.textContent !== 'v682') { chip.textContent !== 'v710' && (chip.textContent='v710'); chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime'); }
     });
     const card = document.querySelector('#pageContent [data-v452-physician-card]');
     if (watchedCard !== card) {

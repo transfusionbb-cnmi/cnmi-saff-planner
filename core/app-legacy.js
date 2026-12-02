@@ -750,7 +750,7 @@ function friendlyDbError(error) {
 function setBusy(on, msg='กำลังโหลด') {
   state.busy = on;
   const sync = $('syncStatus');
-  if (sync) sync.textContent = on ? msg : 'พร้อมใช้งาน';
+  if (sync) window.cnmiPerf.text(sync,on ? msg : 'พร้อมใช้งาน');
 }
 function showModal(html, opts={}) {
   const modal = $('modal');
@@ -1013,7 +1013,8 @@ async function init() {
     if (cleanResult.cleaned) { setBusy(false); return; }
   }
 
-  sb.auth.onAuthStateChange(async (event, session) => {
+  sb.auth.onAuthStateChange((event, session) => {
+    const previousUser=state.session?.user?.id;
     state.session = session;
 
     // V134: Auth email links often emit SIGNED_IN first. During forced password setup,
@@ -1049,7 +1050,16 @@ async function init() {
       return;
     }
 
-    if (session?.user) await enterApp();
+    const uid=session?.user?.id;
+    if (!uid) return;
+    // Auth events can be emitted on focus or token renewal. Updating the session
+    // is enough when the same user's application is already open.
+    const visible=state.profile && !$('appView').classList.contains('hidden');
+    if(visible && previousUser===uid && ['SIGNED_IN','TOKEN_REFRESHED','INITIAL_SESSION'].includes(event)){
+      window.cnmiPerf?.note?.('authEventsSkipped'); return;
+    }
+    // Supabase auth callbacks must return before making further client requests.
+    setTimeout(()=>{if(state.session?.user?.id===uid)Promise.resolve(enterApp()).catch(err=>console.warn('Session restore failed',err));},0);
   });
 
   let data = null;

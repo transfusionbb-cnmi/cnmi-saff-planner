@@ -98,6 +98,7 @@ try {
     return rosterFallbackMs(row);
   }
   function isLateLeaveForDate(row,date){
+    if(window.cnmiLateLeaveV553?.isLateLeaveForDate)return window.cnmiLateLeaveV553.isLateLeaveForDate(row,date);
     if(!actualLeave(row))return false;
     const d=normDate(date);
     if(!d)return false;
@@ -113,23 +114,9 @@ try {
   }
   window.cnmiLateLeaveV430={isLateLeaveForDate,isLateLeave,rosterArrangedMs};
 
-  // Fetch roster publication audit history independently from the general 250-row audit list.
-  // Failure is harmless; the timestamp fallbacks above still work.
-  const oldLoadAllData=window.loadAllData||(typeof loadAllData==='function'?loadAllData:null);
-  if(typeof oldLoadAllData==='function'){
-    const wrappedLoad=async function loadAllDataV430(){
-      const result=await oldLoadAllData.apply(this,arguments);
-      try{
-        const db=window.sb||(typeof sb!=='undefined'?sb:null);
-        if(db){
-          const q=await db.from('audit_logs').select('id,table_name,record_id,new_data,old_data,created_at').eq('table_name','roster_months').order('created_at',{ascending:true}).limit(2000);
-          if(!q.error)S().rosterPublishAuditV430=q.data||[];
-        }
-      }catch(_){}
-      return result;
-    };
-    try{window.loadAllData=loadAllData=wrappedLoad;}catch(_){window.loadAllData=wrappedLoad;}
-  }
+  // V710: V553 uses the leave submission date versus month start. The legacy
+  // 2,000-row audit query is obsolete. Audit UI and write triggers remain intact.
+  // The old helper can still use already-loaded audit rows or roster timestamps.
 
   const oldLeaveCellBadge=window.leaveCellBadge||(typeof leaveCellBadge==='function'?leaveCellBadge:null);
   if(typeof oldLeaveCellBadge==='function'){

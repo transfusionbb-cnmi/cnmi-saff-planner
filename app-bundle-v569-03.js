@@ -3673,6 +3673,7 @@ try {
       const parsed = parseDbConfigs(result.data || [], currentSlotConfigs());
       if (!parsed.found) throw new Error('ไม่พบฐานชุด Slot ที่บันทึกไว้ใน Supabase ระบบจึงไม่ใช้ต้นแบบ V240 มาทับ');
       const cfg = applySlotConfig(parsed.config);
+      if(appState()?.page==='positionMonth')window.cnmiV278?.applyTemplateDropdowns?.();
       if (options.render !== false) rerenderCurrentPositionTab();
       if (!options.silent) toast(`รีเฟรชชุด Slot จาก Supabase แล้ว ${parsed.found} ชุด`);
       return cfg;
@@ -4350,11 +4351,14 @@ try {
       .filter(row => String(row?.[field] || '').slice(0,7) !== key)
       .concat(Array.isArray(fresh) ? fresh : []);
   }
+  const monthFailUntil=new Map();
+  function monthSignature(rows){const stable=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(key=>[key,v[key]])):v;return JSON.stringify((rows||[]).map(r=>JSON.stringify(r,stable)).sort());}
   async function refreshMonthFromDatabase(monthKey, options={}){
     const range = monthRange(monthKey);
     if (!range) return false;
     if (monthRefreshInFlight.has(range.key)) return monthRefreshInFlight.get(range.key);
-
+    if(options.background && (monthFailUntil.get(range.key)||0)>Date.now())return false;
+    const owner=String(appState()?.profile?.id||'');
     const task = (async () => {
       const [positionsResult, statusResult] = await Promise.all([
         sb.from('daily_positions').select('*').gte('work_date', range.start).lte('work_date', range.end).order('work_date').order('position_code'),
@@ -4363,11 +4367,14 @@ try {
       if (positionsResult.error) throw positionsResult.error;
       if (statusResult.error) throw statusResult.error;
       const st = appState();
-      if (!st) return false;
-      st.positions = mergeMonthRows(st.positions, positionsResult.data || [], 'work_date', range.key);
-      st.positionDayStatus = mergeMonthRows(st.positionDayStatus, statusResult.data || [], 'work_date', range.key);
-      monthRefreshAt.set(range.key, Date.now());
-      if (options.render !== false) {
+      if (!st||String(st.profile?.id||'')!==owner) return false;
+      const monthRows=rows=>(rows||[]).filter(r=>String(r?.work_date||'').slice(0,7)===range.key);
+      const changedPositions=monthSignature(monthRows(st.positions))!==monthSignature(positionsResult.data||[]);
+      const changedStatus=monthSignature(monthRows(st.positionDayStatus))!==monthSignature(statusResult.data||[]);
+      if(changedPositions)st.positions = mergeMonthRows(st.positions, positionsResult.data || [], 'work_date', range.key);
+      if(changedStatus)st.positionDayStatus = mergeMonthRows(st.positionDayStatus, statusResult.data || [], 'work_date', range.key);
+      monthRefreshAt.set(range.key, Date.now());monthFailUntil.delete(range.key);
+      if (options.render !== false && (changedPositions||changedStatus)) {
         const currentPage = st.page;
         const currentKey = currentPage === 'positionMonthView'
           ? String(st.positionMonthViewKey || st.monthKey || '').slice(0,7)
@@ -4378,6 +4385,7 @@ try {
       }
       return true;
     })().catch(error => {
+      monthFailUntil.set(range.key,Date.now()+30000);
       console.error(`${VERSION}: monthly refresh failed`, error);
       if (!options.silent) toast(`รีเฟรชตารางตำแหน่งกลางวัน รายเดือนไม่สำเร็จ: ${friendly(error)}`, 'error');
       return false;
@@ -4399,8 +4407,8 @@ try {
       if (!/^\d{4}-\d{2}$/.test(key)) return result;
       if (st.page === 'positionMonth' && st.monthPositionDraft?.monthKey === key) return result;
       const age = Date.now() - Number(monthRefreshAt.get(key) || 0);
-      if (age > 2500 && !monthRefreshInFlight.has(key)) {
-        setTimeout(() => refreshMonthFromDatabase(key, { silent:true }), 0);
+      if (age > 30000 && !monthRefreshInFlight.has(key) && (monthFailUntil.get(key)||0)<=Date.now()) {
+        setTimeout(() => refreshMonthFromDatabase(key, { silent:true, background:true }), 0);
       }
       return result;
     };

@@ -2133,32 +2133,26 @@ try {
 
   function markOutingColumns(table){
     if(!table)return;
-    const headRow=table.tHead?.rows?.[0];
-    if(!headRow)return;
-    const dates=monthDates(selectedMonth());
-    if(!dates.length)return;
-    clearOutingDecorations(table);
+    const headRow=table.tHead?.rows?.[0];if(!headRow)return;
+    const dates=monthDates(selectedMonth());if(!dates.length)return;
+    const rows=Array.from(table.rows||[]);
     dates.forEach((date,dateIndex)=>{
-      const activities=outingActivities(date);
-      if(!activities.length)return;
-      const columnIndex=dateIndex+2; // เจ้าหน้าที่ + สรุปตำแหน่ง
+      const activities=outingActivities(date),active=activities.length>0,columnIndex=dateIndex+2;
       const title=activities.map(row=>text(row?.title)).filter(Boolean).join(' / ')||'ออกหน่วย';
-      Array.from(table.rows||[]).forEach(row=>{
-        const cell=row.cells?.[columnIndex];
-        if(cell)cell.classList.add('v374-outing-day');
-      });
-      const head=headRow.cells?.[columnIndex];
-      if(head){
-        head.dataset.v374OutingDate=date;
-        head.dataset.v374OutingTitle=title;
+      rows.forEach(row=>{const cell=row.cells?.[columnIndex];if(cell&&cell.classList.contains('v374-outing-day')!==active)cell.classList.toggle('v374-outing-day',active);});
+      const head=headRow.cells?.[columnIndex];if(!head)return;
+      const label=head.querySelector('.v374-outing-label');
+      if(active){
+        if(head.dataset.v374OutingDate!==date)head.dataset.v374OutingDate=date;
+        if(head.dataset.v374OutingTitle!==title)head.dataset.v374OutingTitle=title;
         if(head.dataset.v374OriginalTitle===undefined)head.dataset.v374OriginalTitle=head.title||'';
-        head.title=`ออกหน่วย${title&&title!=='ออกหน่วย'?`: ${title}`:''}`;
-        if(!head.querySelector('.v374-outing-label')){
-          const label=document.createElement('span');
-          label.className='v374-outing-label';
-          label.textContent='ออกหน่วย';
-          head.appendChild(label);
-        }
+        const tooltip=`ออกหน่วย${title!=='ออกหน่วย'?`: ${title}`:''}`;if(head.title!==tooltip)head.title=tooltip;
+        if(!label){const node=document.createElement('span');node.className='v374-outing-label';node.textContent='ออกหน่วย';head.appendChild(node);}
+      }else{
+        if(label)label.remove();
+        if(head.dataset.v374OutingDate!==undefined)delete head.dataset.v374OutingDate;
+        if(head.dataset.v374OutingTitle!==undefined)delete head.dataset.v374OutingTitle;
+        if(head.dataset.v374OriginalTitle!==undefined){head.title=head.dataset.v374OriginalTitle;delete head.dataset.v374OriginalTitle;}
       }
     });
   }
@@ -3503,29 +3497,8 @@ try {
     table.querySelectorAll('.v388-outing-color-only').forEach(node=>node.classList.remove('v388-outing-color-only'));
     table.querySelectorAll('.v388-outing-label-only').forEach(node=>node.remove());
   }
-  function markTable(table){
-    if(!table)return;
-    const key=selectedMonth();
-    const head=table.tHead?.rows?.[0];
-    if(!key||!head)return;
-    clearOwnMarks(table);
-
-    Array.from(head.cells||[]).forEach((headCell,columnIndex)=>{
-      const day=parseDay(headCell);
-      if(!day)return;
-      const date=`${key}-${String(day).padStart(2,'0')}`;
-      const outing=activitySaysOuting(date)||columnHasPreparation(table,columnIndex);
-      if(!outing)return;
-
-      Array.from(table.rows||[]).forEach(row=>row.cells?.[columnIndex]?.classList.add('v388-outing-color-only'));
-      if(!headCell.querySelector('.v374-outing-label,.v388-outing-label-only')){
-        const label=document.createElement('span');
-        label.className='v388-outing-label-only';
-        label.textContent='ออกหน่วย';
-        headCell.appendChild(label);
-      }
-    });
-  }
+  // v710: v374 owns the outing column; no label clear/reinsert or inference from dropdown text.
+  function markTable(table){window.cnmiV374?.markOutingColumns?.(table);}
   function enhance(){
     if(!isTargetPage())return;
     document.querySelectorAll('.v275-position-table').forEach(table=>{
@@ -3551,19 +3524,7 @@ try {
   `;
   document.head.appendChild(style);
 
-  const install=()=>{
-    const root=document.getElementById('pageContent')||document.body;
-    if(root&&!root.__v388OutingColorObserver){
-      const observer=window.cnmiPerf.observe("patch-v388-outing-color-only.js",queue);
-      observer.observe(root,{childList:true,subtree:true});
-      root.__v388OutingColorObserver=observer;
-    }
-    queue();
-  };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
-  window.addEventListener('pageshow',queue);
-  document.addEventListener('change',event=>{if(event.target?.closest?.('.v275-page'))setTimeout(queue,120);},true);
-
+  // Compatibility API remains for image export; v374 already observes the live monthly table.
   window.cnmiV388={version:VERSION,enhance,markTable};
   window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();

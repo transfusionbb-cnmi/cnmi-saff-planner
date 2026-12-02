@@ -415,3 +415,7 @@
 #authView #loginForm .v669-mode-hint{display:block;margin-top:7px;font-size:12px;color:#698095;font-weight:400;line-height:1.45}
 @media(max-width:390px){#authView #loginForm .v669-domain{font-size:12px;padding-right:7px}#authView #loginForm .v669-mode{font-size:13px;padding:7px 5px}}
 
+
+/* v710 exact slot warning */
+[data-v710-slot-warning]{display:block;max-width:142px;white-space:normal;line-height:1.2;color:#a16207;font-size:9px;padding:2px 4px;}
+[data-v710-slot-warning][hidden]{display:none!important;}

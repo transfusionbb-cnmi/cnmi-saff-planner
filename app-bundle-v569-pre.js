@@ -514,7 +514,8 @@ try {
   const nativeFetch=window.fetch.bind(window);
   const inflight=new Map();
   const cache=new Map();
-  const stats={network:0,cacheHits:0,deduped:0,writes:0,invalidations:0};
+  const failures=new Map();
+  const stats={network:0,cacheHits:0,deduped:0,writes:0,invalidations:0,readFailures:0,backoffHits:0};
   const STATIC_TABLES=new Set([
     'staff_profiles','public_holidays','monthly_incharges','daily_position_masters',
     'daily_position_eligibility','staff_training_assignments','position_slot_configs',
@@ -559,7 +560,7 @@ try {
     const range=headerValue(input,init,'range');
     const prefer=headerValue(input,init,'prefer');
     const acceptProfile=headerValue(input,init,'accept-profile');
-    return [url,tinyHash(auth),range,prefer,acceptProfile].join('|');
+    return JSON.stringify([url,auth,headerValue(input,init,'apikey'),range,prefer,acceptProfile,headerValue(input,init,'accept'),headerValue(input,init,'x-cnmi-audit-mode')]);
   }
   function ttlFor(url){
     const table=tableName(url);
@@ -587,6 +588,8 @@ try {
   function prune(){
     const now=Date.now();
     for(const [key,row] of cache){if(!row||row.expiresAt<=now) cache.delete(key);}
+    for(const [key,row] of failures){if(row.expiresAt<=now)failures.delete(key);}
+    if(failures.size>180){for(const k of [...failures.keys()].slice(0,failures.size-140))failures.delete(k);}
     if(cache.size>180){
       const rows=[...cache.entries()].sort((a,b)=>(a[1]?.createdAt||0)-(b[1]?.createdAt||0));
       rows.slice(0,cache.size-140).forEach(([key])=>cache.delete(key));
@@ -608,6 +611,9 @@ try {
     const bypass=headerValue(input,init,'x-cnmi-force-refresh')==='1';
     const key=requestKey(input,init,url);
     prune();
+    // Failure backoff is independent of regular cache invalidation by writes.
+    const failure=failures.get(key);
+    if(failure){stats.backoffHits++;return snapshotResponse(failure.snapshot);}
     if(!bypass){
       const hit=cache.get(key);
       if(hit&&hit.expiresAt>Date.now()){
@@ -625,6 +631,9 @@ try {
       stats.network+=1;
       const response=await nativeFetch(input,init);
       const snapshot=await makeSnapshot(response);
+      if(snapshot.status>=500&&snapshot.status<=599){
+        stats.readFailures++;failures.set(key,{snapshot,expiresAt:Date.now()+30000});
+      }
       if(snapshot.ok&&!bypass){
         const now=Date.now();
         cache.set(key,{snapshot,createdAt:now,expiresAt:now+ttlFor(url)});
@@ -641,7 +650,8 @@ try {
     stats,
     clear:()=>invalidate('manual'),
     cacheSize:()=>cache.size,
-    inflightSize:()=>inflight.size
+    inflightSize:()=>inflight.size,
+    failureSize:()=>failures.size
   };
   window.cnmiPerf.bootLog("app-bundle-v569-pre.js",`[${VERSION}] loaded`);
 })();

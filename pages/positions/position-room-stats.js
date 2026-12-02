@@ -32,7 +32,7 @@ try {
   }
 
   function selects(){
-    return [...document.querySelectorAll('.v275-position-wrap [data-v275-position-cell] [data-v275-position-select]')];
+    return [...document.querySelectorAll('.v275-position-wrap [data-v275-position-cell] [data-v275-position-select],.v275-position-wrap [data-v703-duty]')];
   }
 
   function usageByDate(list){
@@ -42,7 +42,7 @@ try {
       const date=norm(cell?.dataset?.date);
       const staffId=norm(cell?.dataset?.staffId);
       const code=norm(select.value);
-      if(!date||!staffId||!code)return;
+      if(!date||!staffId||!code||code==='__training__')return;
       if(!result.has(date))result.set(date,new Map());
       const day=result.get(date);
       if(!day.has(code))day.set(code,[]);
@@ -55,7 +55,7 @@ try {
     if(!option)return'';
     if(option.value==='')return'ว่าง';
     if(!option.dataset.v469BaseLabel){
-      option.dataset.v469BaseLabel=norm(option.value)||norm(option.textContent);
+      option.dataset.v469BaseLabel=norm(option.textContent)||norm(option.value);
     }
     return option.dataset.v469BaseLabel;
   }
@@ -65,21 +65,22 @@ try {
     if(!cell)return;
     const date=norm(cell.dataset.date);
     const staffId=norm(cell.dataset.staffId);
-    const current=norm(select.value);
+    const current=norm(select.value)==='__training__'?'':norm(select.value);
     const day=usage.get(date)||new Map();
 
     [...select.options].forEach(option=>{
       const code=norm(option.value);
+      if(code==='__training__')return;
       if(!code){
-        option.disabled=false;
-        option.textContent='ว่าง';
+        if(option.disabled)option.disabled=false;
+        window.cnmiPerf.text(option,'ว่าง');
         return;
       }
       const base=optionBase(option);
       const holders=day.get(code)||[];
       if(!holders.length){
-        option.disabled=false;
-        option.textContent=base;
+        if(option.disabled)option.disabled=false;
+        window.cnmiPerf.text(option,base);
         option.title=`${base} — ยังว่าง`;
         return;
       }
@@ -87,24 +88,24 @@ try {
       const names=[...new Set(holders.map(holder=>holder.name).filter(Boolean))];
       const nameText=names.join(', ')||'มีผู้รับผิดชอบแล้ว';
       if(own&&current===code){
-        option.disabled=false;
-        option.textContent=`✓ ${base} · ${nameText}`;
+        if(option.disabled)option.disabled=false;
+        window.cnmiPerf.text(option,`✓ ${base} · ${nameText}`);
         option.title=`${base} — ${nameText}`;
       }else{
-        option.disabled=true;
-        option.textContent=`✓ ${base} · ${nameText} · ใช้แล้ว`;
+        if(!option.disabled)option.disabled=true;
+        window.cnmiPerf.text(option,`✓ ${base} · ${nameText} · ใช้แล้ว`);
         option.title=`${base} ใช้แล้วโดย ${nameText}`;
       }
     });
 
-    cell.classList.toggle('v469-position-assigned',!!current);
+    if(cell.classList.contains('v469-position-assigned')!==!!current)cell.classList.toggle('v469-position-assigned',!!current);
     if(current){
       const holders=day.get(current)||[];
       const own=holders.find(holder=>holder.staffId===staffId);
       const who=own?.name||staffLabel(staffId,cell);
       select.title=`✓ จัดแล้ว: ${current} — ${who}`;
       select.setAttribute('aria-label',`จัดแล้ว ${current} ผู้รับผิดชอบ ${who} วันที่ ${date}`);
-    }else{
+    }else if(select.value!=='__training__'){
       select.title='ยังไม่ได้จัดตำแหน่ง';
     }
   }
@@ -174,15 +175,15 @@ try {
      Refreshing here makes the cue immediate without touching the save logic. */
   window.addEventListener('input',event=>{
     if(!isTarget())return;
-    if(event.target?.matches?.('.v275-position-wrap [data-v275-position-select]'))queue();
+    if(event.target?.matches?.('.v275-position-wrap [data-v275-position-select],.v275-position-wrap [data-v703-duty]'))queue();
   },true);
   window.addEventListener('pointerdown',event=>{
     if(!isTarget())return;
-    if(event.target?.matches?.('.v275-position-wrap [data-v275-position-select]'))apply();
+    if(event.target?.matches?.('.v275-position-wrap [data-v275-position-select],.v275-position-wrap [data-v703-duty]'))apply();
   },true);
   window.addEventListener('focusin',event=>{
     if(!isTarget())return;
-    if(event.target?.matches?.('.v275-position-wrap [data-v275-position-select]'))apply();
+    if(event.target?.matches?.('.v275-position-wrap [data-v275-position-select],.v275-position-wrap [data-v703-duty]'))apply();
   },true);
   window.addEventListener('click',event=>{
     if(!isTarget())return;

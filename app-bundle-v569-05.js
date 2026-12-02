@@ -942,7 +942,7 @@ try {
   async function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     try {
-      const workerUrl = new URL('sw.js?v=709', scriptBaseUrl);
+      const workerUrl = new URL('sw.js?v=710', scriptBaseUrl);
       const registration = await navigator.serviceWorker.register(workerUrl.href, {
         scope: scriptBaseUrl.pathname,
         updateViaCache: 'none'
@@ -2429,7 +2429,7 @@ try {
     return st?.monthKey;
   }
   function setSync(text){
-    try{const el=document.getElementById('syncStatus');if(el)el.textContent=text;}catch(_){ }
+    try{window.cnmiPerf.text(document.getElementById('syncStatus'),text);}catch(_){ }
   }
   function ordered(rows){
     try{return typeof orderedStaff==='function'?orderedStaff(rows):rows;}catch(_){return rows;}
@@ -2456,7 +2456,9 @@ try {
     const merged=[...map.values()];
     if(current.length!==merged.length||current.some((row,index)=>row!==merged[index]))st[name]=merged;
   }
+  function principal(){const st=appState();return JSON.stringify([st?.session?.user?.id||'',st?.profile?.id||'',isAdminSafe()?'admin':'staff',st?.viewAsMode||'']);}
   async function cached(key,ttl,fetcher,apply,options={}){
+    const owner=principal(),queryName=key;key=owner+'|'+key;
     const force=!!options.force;
     const now=Date.now();
     const saved=memory.get(key);
@@ -2466,7 +2468,7 @@ try {
     }
     if(!force&&pending.has(key)){
       const value=await pending.get(key);
-      if(value!==null&&apply) apply(value);
+      if(value!==null&&apply&&principal()===owner) apply(value);
       return value;
     }
     const task=(async()=>{
@@ -2478,16 +2480,16 @@ try {
         return value;
       }catch(error){
         memory.set(key,{ok:false,error,expiresAt:Date.now()+ERROR_TTL});
-        console.warn(`[${VERSION}] ${key} skipped`,error);
+        console.warn(`[${VERSION}] ${queryName} skipped`,error);
         return null;
       }
     })();
     pending.set(key,task);
     try{
       const value=await task;
-      if(value!==null&&apply) apply(value);
+      if(value!==null&&apply&&principal()===owner) apply(value);
       return value;
-    }finally{pending.delete(key);}
+    }finally{if(pending.get(key)===task)pending.delete(key);}
   }
   async function group(tasks){await Promise.all(tasks.filter(Boolean));}
   function qStaff(force){
@@ -2557,11 +2559,19 @@ try {
     const key=day?`audit:${day}`:'audit:latest';
     const factory=()=>{
       let query=db.from('audit_logs').select('*').order('created_at',{ascending:false});
+      if(!isAdminSafe())query=query.eq('cnmi_visibility_v673','public').eq('cnmi_actor_mode_v673','staff');
       if(day) query=query.gte('created_at',`${day}T00:00:00`).lte('created_at',`${day}T23:59:59`).limit(500);
       else query=query.limit(250);
       return query;
     };
-    return cached(key,PAGE_TTL,factory,v=>applyRows('auditLogs',v),{force});
+    const owner=principal();
+    return cached(key,PAGE_TTL,factory,v=>applyRows('auditLogs',v),{force}).then(rows=>{
+      if(principal()===owner&&dateKey(appState()?.auditDate||'')===day){
+        // Preserve a visible failure state rather than reporting an empty history as successful.
+        appState().auditReadErrorV710=rows===null;
+      }
+      return rows;
+    });
   }
   function qShiftConfirmations(range,force){
     const db=client();if(!db)return null;
@@ -2670,7 +2680,7 @@ try {
         await qProfileRequests(force);
       }
       await staffTask;
-      setSync('พร้อมใช้งาน');
+      if(appState()?.page===p)setSync(p==='audit'&&appState()?.auditReadErrorV710?'โหลดประวัติไม่สำเร็จ':'พร้อมใช้งาน');
     }catch(error){
       console.error(`[${VERSION}] page load failed`,p,error);
       setSync('โหลดบางส่วนไม่สำเร็จ');
@@ -2774,7 +2784,7 @@ try {
     loadPageData,
     qCompletedTradesAll,
     clearCache(){memory.clear();pending.clear();window.cnmiV316FetchGuard?.clear?.();},
-    cacheKeys(){return [...memory.keys()];},
+    cacheKeys(){return [...memory.keys()].map(k=>k.slice(k.indexOf(']|')+2));},
     legacyLoad
   };
   window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
