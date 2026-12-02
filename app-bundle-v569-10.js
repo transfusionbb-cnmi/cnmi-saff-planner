@@ -1644,10 +1644,10 @@ try {
     'profile:requests':'คำขอล่าสุดของฉัน',
     'activities:create':'เพิ่มกิจกรรม',
     'activities:search':'ค้นหากิจกรรม',
-    'intern:add':'เพิ่มรายชื่อผู้ฝึก',
-    'intern:mentor':'กำหนดช่วงพี่เลี้ยง',
+    'intern:add':'ทะเบียนผู้ฝึก',
+    'intern:mentor':'ทะเบียนผู้ฝึก',
     'intern:registry':'ทะเบียนผู้ฝึก',
-    'intern:history':'ประวัติพี่เลี้ยง',
+    'intern:history':'ทะเบียนผู้ฝึก',
     'physician-consult:daytime':'แพทย์ Consult ในเวลา',
     'physician-consult:oncall':'แพทย์ Consult นอกเวลา / วันหยุด',
     'physician-consult:override':'แก้ตารางแพทย์เฉพาะวัน',
@@ -3728,8 +3728,9 @@ try {
     await nextPaint();
     if(seq!==navSeq||txt(S().page)!==p)return;
 
-    try{if(typeof renderPage==='function')renderPage();else window.renderPage?.();}catch(err){console.warn(`[${VERSION}] first render`,p,err);}
+    try{if(p==='internManagement'&&window.cnmiV700?.openTrainingPage)window.cnmiV700.openTrainingPage();else if(typeof renderPage==='function')renderPage();else window.renderPage?.();}catch(err){console.warn(`[${VERSION}] first render`,p,err);}
     requestAnimationFrame(()=>requestAnimationFrame(decorate));
+    if(p==='internManagement'&&window.cnmiV700?.openTrainingPage){setBusy(false);return;}
 
     // If this is only a same-page subview switch, there is usually nothing new to fetch.
     if(samePage&&sameSubview){

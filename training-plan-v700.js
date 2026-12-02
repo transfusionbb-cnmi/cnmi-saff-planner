@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
   if (global.cnmiV700) return;
-  const VERSION='v700';
+  const VERSION='v703-legacy';
   const ROOMS=[
     {id:'SPECIMEN',label:'BB 1 — Specimen & Issue'},
     {id:'BLOODBANK',label:'BB 2 — Blood Bank'},
@@ -53,6 +53,7 @@
   const isRegularOn=(id,day,room)=>personPlans(id).some(p=>p.phase==='regular'&&between(day,p.start_date,p.end_date)&&(!room||p.room_code===room));
   const isTrainingOn=(id,day,room)=>personPlans(id).some(p=>p.phase==='training'&&between(day,p.start_date,p.end_date)&&(!room||p.room_code===room));
   const validatePositionAssignment=(id,day,code)=>{
+    if(global.cnmiV703)return {ok:true};
     if(!code||!hasPlanForStaff(id))return {ok:true};
     const room=roomForCode(code);
     if(!room)return {ok:true};
@@ -73,6 +74,37 @@
     const k=identityOf(r),nm=r.trainee_staff_id?staffName(r.trainee_staff_id):r.trainee_name||'-';
     return {key:k,name:nm,type:r.trainee_type==='intern'?'intern':'new_staff',staffId:r.trainee_staff_id||''};
   });}
+  function monthTrainees(month){
+    const bounds=monthBounds(month), found=new Map();
+    allPlans().filter(p=>p.phase==='training'&&overlaps(p,{start_date:bounds.first,end_date:bounds.last})).forEach(p=>{
+      if(found.has(p.trainee_key))return;
+      const directoryEntry=getDirectory().find(r=>identityOf(r)===p.trainee_key);
+      found.set(p.trainee_key,{
+        identity:p.trainee_key, label:p.trainee_label,
+        type:p.trainee_type, staffId:directoryEntry?.trainee_staff_id||(p.trainee_key.startsWith('staff:')?p.trainee_key.slice(6):''),
+        source:'v702'
+      });
+    });
+    return [...found.values()].sort((a,b)=>String(a.label).localeCompare(String(b.label),'th'));
+  }
+  const dayPlan=(key,day)=>{
+    const plans=allPlans().filter(p=>p.trainee_key===key&&between(day,p.start_date,p.end_date));
+    return plans.find(p=>p.phase==='training')||plans.find(p=>p.phase==='regular')||null;
+  };
+  function dayMentorOptions(plan,day,selected){
+    if(!plan)return '';
+    const allowed=candidatesFor(day,plan.room_code);
+    const excluded=plan.trainee_key.startsWith('staff:')?plan.trainee_key.slice(6):'';
+    const items=staff().filter(p=>p.id&&p.is_active!==false&&p.staff_type!=='แพทย์'&&String(p.id)!==String(excluded)&&allowed.has(String(p.id))&&!isOnLeave(p.id,day))
+      .map(p=>({value:p.id,label:name(p.id)}));
+    if(selected&&!items.some(p=>String(p.value)===String(selected)))items.unshift({value:selected,label:`${staffName(selected)} (ไม่อยู่ห้อง/ลา · กรุณาเปลี่ยน)`});
+    return select([{value:'',label:items.length?'— เลือกพี่เลี้ยง —':'— จัดคนในห้องก่อน —'},...items],selected);
+  }
+  function dayMentorship(key,day){
+    const plan=dayPlan(key,day);
+    if(!plan)return null;
+    return {plan,mentorId:plan.phase==='training'?mentorFor(plan,day):'',onLeave:key.startsWith('staff:')?isOnLeave(key.slice(6),day):false};
+  }
   function phaseRows(day){return allPlans().filter(p=>p.phase==='training'&&between(day,p.start_date,p.end_date));}
   const loadingMap=new Map();
   async function load(month,{force=false}={}){
@@ -122,6 +154,7 @@
     if(!/^\d{4}-\d{2}-\d{2}$/.test(data.start_date)||!/^\d{4}-\d{2}-\d{2}$/.test(data.end_date)||data.end_date<data.start_date)throw new Error('ช่วงวันที่ไม่ถูกต้อง');
     const overlapping=allPlans().find(p=>p.id!==data.id&&p.trainee_key===entry.key&&p.room_code===data.room_code&&overlaps(p,data));
     if(overlapping)throw new Error(`ช่วงวันที่ทับซ้อนกับแผนเดิม ${overlapping.start_date}–${overlapping.end_date} ในห้องเดียวกัน`);
+    if(data.phase==='training'&&allPlans().some(p=>p.id!==data.id&&p.trainee_key===entry.key&&p.phase==='training'&&overlaps(p,data)))throw new Error('วันฝึกของคนเดียวกันซ้อนกันสองห้อง กรุณาแก้ช่วงวันก่อน');
     if(data.phase==='training'&&data.default_mentor_staff_id===entry.staffId&&entry.staffId)throw new Error('ผู้ฝึกกับพี่เลี้ยงต้องไม่เป็นคนเดียวกัน');
     if(data.id===''&&data.start_date===data.end_date&&data.default_mentor_staff_id){
       if(isOnLeave(data.default_mentor_staff_id,data.start_date))throw new Error('พี่เลี้ยงมีข้อมูลการลาในวันนี้');
@@ -161,7 +194,7 @@
     return select([{value:'',label:'— ยังไม่กำหนด —'},...list.map(p=>({value:p.id,label:`${name(p.id)}${found&&!found.has(String(p.id))?' (ยังไม่อยู่ห้องนี้)':''}${day&&isOnLeave(p.id,day)?' (ลา)':''}`}))],selected);
   }
   const warning=message=>`<div class="v700-warning" role="alert">${escape(message)}</div>`;
-  const errorHtml=()=>cache.error?warning(`โหลดข้อมูลไม่สำเร็จ: ${cache.error} — ต้องติดตั้งฐานข้อมูลจากไฟล์ supabase_v700_training_plans.sql ก่อนใช้ระบบนี้`):'';
+  const errorHtml=()=>cache.error?warning(`โหลดข้อมูลไม่สำเร็จ: ${cache.error}`)+'<details class="v701-help-drawer"><summary>วิธีแก้ปัญหาการโหลดข้อมูล</summary>ตรวจสอบการติดตั้ง SQL v700 และสิทธิ์ของบัญชีใน Supabase ก่อนบันทึกข้อมูล</details>':'';
   function planTable(){
     const sorted=allPlans().slice().sort((a,b)=>b.start_date.localeCompare(a.start_date));
     return `<div class="v700-scroll"><table class="v700-table"><thead><tr><th>ชื่อผู้ฝึก</th><th>ห้อง</th><th>ช่วงวันที่</th><th>สถานะ</th><th>พี่เลี้ยงเริ่มต้น</th>${admin()?'<th>แก้ไข</th>':''}</tr></thead><tbody>${sorted.map(p=>`<tr><td><b>${escape(p.trainee_label)}</b><small>${labelKind(p.trainee_type)}</small></td><td>${escape(labelRoom(p.room_code))}</td><td>${escape(p.start_date)} ถึง ${escape(p.end_date)}</td><td><span class="v700-pill ${p.phase==='regular'?'regular':'training'}">${p.phase==='regular'?'ตัวจริง':'ฝึก'}</span></td><td>${p.phase==='regular'?'-':escape(p.default_mentor_staff_id?staffName(p.default_mentor_staff_id):'เลือกจากตารางรายวัน')}</td>${admin()?`<td><button type="button" data-v700-edit="${escape(p.id)}">แก้</button> <button type="button" data-v700-off="${escape(p.id)}">ปิดช่วง</button></td>`:''}</tr>`).join('')||'<tr><td colspan="6">ยังไม่มีแผนในเดือนนี้</td></tr>'}</tbody></table></div>`;
@@ -195,20 +228,33 @@
   }
   function renderAdminPage(){
     const m=monthOf(stateUI.month||getState()?.positionMonthKey||getState()?.monthKey||today().slice(0,7));
-    return `<div class="v700-page" id="v700-training-page">
-      <div class="v700-head"><div><h2>จัดการผู้ฝึกและแผนฝึก</h2><p>กำหนดห้องและสถานะตามช่วงวันได้หลายรอบ • เลือกพี่เลี้ยงรายวันในตารางตำแหน่งกลางวัน</p></div><button type="button" class="ghost-btn" data-v700-refresh>รีเฟรชข้อมูล</button></div>
-      <div class="v700-controls"><label>เลือกเดือนที่ต้องการดูแผนฝึก<input type="month" data-v700-focus-month value="${escape(m)}"></label></div>
-      ${errorHtml()}<p class="v700-help">ไม่เปลี่ยนข้อมูลย้อนหลังหรือสถานะเจ้าหน้าที่ทั้งคนโดยอัตโนมัติ • Intern เป็นผู้ฝึกเท่านั้น</p>
-      <div class="v700-grid"><section class="card"><h3>1. รายชื่อผู้ฝึก</h3><form id="v700-directory-form" class="v700-form">
-        <label>เลือกเจ้าหน้าที่ใหม่<select name="staff_id">${select([{value:'',label:'Intern / บุคคลภายนอก (พิมพ์ชื่อด้านล่าง)'},...staff().filter(p=>p.is_active!==false&&p.staff_type!=='แพทย์').map(p=>({value:p.id,label:name(p.id)}))])}</select></label>
-        <label>ชื่อ Intern / ผู้ฝึกภายนอก<input name="external_name" placeholder="ชื่อ-สกุล หรือชื่อเล่น"></label>
-        <label>ประเภท<select name="kind">${select([{value:'new_staff',label:'เจ้าหน้าที่ใหม่'},{value:'intern',label:'Intern (ฝึกเท่านั้น)'}])}</select></label>
-        <label>หมายเหตุ<input name="note" placeholder="รุ่น / สังกัด / หมายเหตุ"></label>
-        <button class="primary-btn wide" type="submit">เพิ่มผู้ฝึกเข้าทะเบียน</button></form>${renderDirectory()}</section>
-      <section class="card"><h3>2. แผนฝึกและช่วงตัวจริง</h3>${renderPlanForm()}<p class="v700-help">สลับฝึก 3 สัปดาห์ → ตัวจริง 2 สัปดาห์ → กลับมาฝึกใหม่ได้ เพียงเพิ่มช่วงถัดไป</p></section></div>
-      <section class="card"><h3>3. แผนรายห้อง เดือน ${escape(m)}</h3>${planTable()}</section>
-      ${historyHtml()}
-      <section class="card"><h3>4. เลือกพี่เลี้ยงรายวัน</h3><p>เปิด <b>ตำแหน่งกลางวัน → จัดตำแหน่งรายเดือน</b> แล้วเลือกวันที่ พี่เลี้ยง และผู้ฝึกในแผงเดียวกัน</p><button class="ghost-btn" type="button" data-page="positionMonth">เปิดตารางตำแหน่งกลางวัน</button></section>
+    const panel=['training','directory','history'].includes(stateUI.activePanel)?stateUI.activePanel:'training';
+    const tabs=[['training','แผนฝึก'],['directory','รายชื่อผู้ฝึก'],['history','ประวัติ']];
+    const nav=tabs.map(([id,label])=>`<button type="button" class="v701-tab ${panel===id?'is-active':''}" role="tab" aria-selected="${panel===id?'true':'false'}" data-v701-tab="${id}">${label}</button>`).join('');
+    const directory=`<section class="card v701-workspace" aria-label="เพิ่มรายชื่อผู้ฝึก"><h3>เพิ่มผู้ฝึก</h3>
+      <form id="v700-directory-form" class="v700-form">
+        <label>เจ้าหน้าที่ใหม่<select name="staff_id">${select([{value:'',label:'Intern / คนนอก (กรอกชื่อด้านล่าง)'},...staff().filter(p=>p.is_active!==false&&p.staff_type!=='แพทย์').map(p=>({value:p.id,label:name(p.id)}))])}</select></label>
+        <label>ชื่อ Intern<input name="external_name" placeholder="ชื่อผู้ฝึกภายนอก"></label>
+        <label>ประเภท<select name="kind">${select([{value:'new_staff',label:'เจ้าหน้าที่ใหม่'},{value:'intern',label:'Intern · ฝึกเท่านั้น'}])}</select></label>
+        <label>หมายเหตุ (ถ้ามี)<input name="note" placeholder="รุ่น / สังกัด"></label>
+        <button class="primary-btn wide" type="submit">+ เพิ่มรายชื่อ</button>
+      </form>${renderDirectory()}</section>`;
+    const training=`<div class="v701-work-grid"><section class="card v701-workspace"><h3>${stateUI.editing?'แก้ช่วงฝึก':'เพิ่มช่วงฝึก / ตัวจริง'}</h3>
+      ${!keySelect().length?'<p class="v701-empty-action">ยังไม่มีผู้ฝึก <button type="button" data-v701-tab="directory">+ เพิ่มรายชื่อ</button></p>':''}
+      ${renderPlanForm()}</section>
+      <section class="card v701-workspace"><h3>แผนเดือน ${escape(m)}</h3>${planTable()}</section></div>`;
+    const history=`<section class="v701-history-panel">${historyHtml()}</section>`;
+    return `<div class="v700-page v701-page" id="v700-training-page">
+      <div class="v701-topline"><div><h2>ตั้งค่าผู้ฝึก</h2><span class="v701-subline">เพิ่มชื่อ · กำหนดช่วงฝึกและตัวจริง</span></div>
+        <button type="button" class="ghost-btn" data-v700-refresh title="โหลดข้อมูลล่าสุด">↻ รีเฟรช</button></div>
+      <div class="v701-toolbar"><div class="v701-tabs" role="tablist" aria-label="เมนูผู้ฝึก">${nav}</div>
+        <label class="v701-month">เดือน <input type="month" data-v700-focus-month value="${escape(m)}"></label></div>
+      ${errorHtml()}
+      ${panel==='directory'?directory:panel==='history'?history:training}
+      <div class="v701-bottom-actions"><button type="button" class="ghost-btn" data-page="positionMonth">กลับตารางรายเดือน</button>
+        <details class="v701-help-drawer"><summary>วิธีใช้</summary>
+          <ol><li>เพิ่มชื่อในแท็บรายชื่อผู้ฝึก</li><li>กำหนดช่วงฝึกหรือช่วงตัวจริงในแท็บแผนฝึก</li><li>เลือกพี่เลี้ยงตามวันในตารางตำแหน่งกลางวัน</li></ol>
+          <p>Intern เป็นผู้ฝึกเท่านั้น · ข้อมูลเก่าไม่ถูกลบ · เปลี่ยนพี่เลี้ยงเป็นรายวันได้</p></details></div>
     </div>`;
   }
   function mentorRows(day,room){
@@ -231,14 +277,15 @@
   }
   function dailyDashboard(day,room){
     const assigned=candidatesFor(day,room);
-    return `<section class="card v700-day-panel" id="v700-day-panel"><div class="v700-head"><div><h3>ผู้ฝึกและพี่เลี้ยงในตารางเดียวกัน</h3><p>หัวหน้าเลือกพี่เลี้ยงเอง • น้องอยู่ห้องเดิมแม้พี่เลี้ยงเปลี่ยน</p></div>${admin()?'<button type="button" class="ghost-btn" data-page="internManagement">จัดแผนฝึก</button>':''}</div>
+    return `<section class="card v700-day-panel" id="v700-day-panel"><div class="v700-head"><div><h3>ผู้ฝึกวันนี้</h3></div>${admin()?'<button type="button" class="ghost-btn" data-page="internManagement">จัดแผนฝึก</button>':''}</div>
       ${errorHtml()}<div class="v700-controls"><label>วันที่<input type="date" data-v700-focus-date value="${escape(day)}"></label><label>ห้อง<select data-v700-focus-room>${select(ROOMS.map(r=>({value:r.id,label:r.label})),room)}</select></label><button type="button" class="ghost-btn" data-v700-refresh>รีเฟรช</button></div>
-      <p class="v700-help">เจ้าหน้าที่ในห้องนี้: ${[...assigned].map(staffName).map(escape).join(', ')||'ยังไม่ได้จัดตำแหน่ง'} • ตรวจสอบคนลาจากตารางเวรเดิม</p>
-      <div class="v700-trainee-list">${mentorRows(day,room)}</div>${admin()?`<details class="v700-quick"><summary>+ เพิ่มผู้ฝึกแทนเฉพาะวันนี้</summary><form id="v700-quick-day" class="v700-form"><input type="hidden" name="start_date" value="${escape(day)}"><input type="hidden" name="end_date" value="${escape(day)}"><input type="hidden" name="room_code" value="${escape(room)}"><input type="hidden" name="phase" value="training"><label>เลือกผู้ฝึก<select name="trainee_key" required>${select([{value:'',label:'เลือกชื่อ'},...keySelect().map(k=>({value:k.key,label:k.name}))])}</select></label><label>พี่เลี้ยง (ต้องอยู่ห้องนี้วันนี้)<select name="default_mentor_staff_id" required>${optionsStaff('',{day,room})}</select></label><button type="submit" class="primary-btn wide">เพิ่มผู้ฝึกในวันที่ ${escape(day)}</button></form><p class="v700-help">ไม่แก้แผนเดิมของคนที่ลา • หากชื่อยังไม่มีในทะเบียน ให้เพิ่มรายชื่อก่อน</p></details>`:''}</section>`;
+      
+      <div class="v700-trainee-list">${mentorRows(day,room)}</div>${admin()?`<details class="v700-quick"><summary>+ เพิ่มผู้ฝึกแทนเฉพาะวันนี้</summary><form id="v700-quick-day" class="v700-form"><input type="hidden" name="start_date" value="${escape(day)}"><input type="hidden" name="end_date" value="${escape(day)}"><input type="hidden" name="room_code" value="${escape(room)}"><input type="hidden" name="phase" value="training"><label>เลือกผู้ฝึก<select name="trainee_key" required>${select([{value:'',label:'เลือกชื่อ'},...keySelect().map(k=>({value:k.key,label:k.name}))])}</select></label><label>พี่เลี้ยง (ต้องอยู่ห้องนี้วันนี้)<select name="default_mentor_staff_id" required>${optionsStaff('',{day,room})}</select></label><button type="submit" class="primary-btn wide">เพิ่มผู้ฝึกในวันที่ ${escape(day)}</button></form></details>`:''}</section>`;
   }
   function currentMonthForPage(page){const s=getState();return monthOf((page==='positionMonthView'?s.positionMonthViewKey:s.positionMonthKey)||s.monthKey||today().slice(0,7));}
   let scheduled=false, lastRenderSignature='';
   function maybeInject(){
+    if(global.cnmiV703)return;
     const s=getState(),page=s?.page;if(!['positionMonth','positionMonthView','positions'].includes(page))return;
     const host=document.getElementById('pageContent');if(!host)return;
     if(!host.firstElementChild)return;
@@ -252,21 +299,38 @@
     lastRenderSignature=signature;
     if(cache.month!==selectedMonth||(!cache.loaded&&!cache.error)){load(selectedMonth).then(()=>{if(getState()?.page===page)global.renderPage?.();}).catch(()=>{if(getState()?.page===page)refreshPanel();});}
   }
+  function openTrainingPage(){
+    if(global.cnmiV703?.openDirectoryPage)return global.cnmiV703.openDirectoryPage();
+    const host=document.getElementById('pageContent');
+    if(!host)return false;
+    if(!admin()){
+      host.innerHTML='<div class="v700-warning" role="alert">เมนูนี้สำหรับผู้ดูแลระบบ</div>';
+      return true;
+    }
+    const title=document.getElementById('pageTitle'),subtitle=document.getElementById('pageSubtitle');
+    if(title)title.textContent='ตั้งค่าผู้ฝึก';
+    if(subtitle)subtitle.textContent='';
+    try{host.innerHTML=renderAdminPage();}
+    catch(error){
+      console.error('[v701] training page error',error);
+      host.innerHTML=`<div class="v700-warning" role="alert">เปิดหน้าผู้ฝึกไม่สำเร็จ: ${escape(error.message||error)}</div>`;
+      return true;
+    }
+    const m=monthOf(stateUI.month||currentMonthForPage('positionMonth'));
+    if(cache.month!==m||(!cache.loaded&&!cache.error)){
+      load(m).then(()=>{if(getState()?.page==='internManagement')refreshPanel();})
+        .catch(()=>{if(getState()?.page==='internManagement')refreshPanel();});
+    }
+    return true;
+  }
   function refreshPanel(){lastRenderSignature='';maybeInject();if(getState()?.page==='internManagement'){
-      const host=document.getElementById('pageContent');if(host)host.innerHTML=renderAdminPage();
+      const host=document.getElementById('pageContent');if(host){try{host.innerHTML=renderAdminPage();}catch(e){console.error('[v701] refresh',e);}}
     }}
   function integrateRender(){
     const prev=global.renderPage || (typeof renderPage==='function'?renderPage:null);
     if(typeof prev!=='function')return;
     function wrapped(){
-      if(getState()?.page==='internManagement'&&admin()){
-        const title=document.getElementById('pageTitle'),subtitle=document.getElementById('pageSubtitle');
-        if(title)title.textContent='จัดการผู้ฝึกและแผนฝึก';if(subtitle)subtitle.textContent='ฝึกและตัวจริงรายห้อง • เลือกพี่เลี้ยงในตารางตำแหน่ง';
-        const content=document.getElementById('pageContent');if(content)content.innerHTML=renderAdminPage();
-        const m=monthOf(stateUI.month||currentMonthForPage('positionMonth'));
-        if(cache.month!==m||(!cache.loaded&&!cache.error)){load(m).then(refreshPanel).catch(refreshPanel);}
-        return;
-      }
+      if(getState()?.page==='internManagement')return openTrainingPage();
       const result=prev.apply(this,arguments);
       if(['positionMonth','positionMonthView','positions'].includes(getState()?.page))maybeInject();
       return result;
@@ -275,11 +339,12 @@
     try{renderPage=wrapped;}catch(_){}
   }
   function guardUI(e){
-    const n=e.target?.closest?.('[data-v700-refresh],[data-v700-save-mentor],[data-v700-edit],[data-v700-off],[data-v700-cancel-edit]');
+    const n=e.target?.closest?.('[data-v701-tab],[data-v700-refresh],[data-v700-save-mentor],[data-v700-edit],[data-v700-off],[data-v700-cancel-edit]');
     if(!n)return false;e.preventDefault();e.stopImmediatePropagation();
+    if(n.hasAttribute('data-v701-tab')){stateUI.activePanel=n.dataset.v701Tab;refreshPanel();return true;}
     if(n.hasAttribute('data-v700-refresh')){cache.loaded=false;cache.error='';const m=getState()?.page==='internManagement'?monthOf(stateUI.month||currentMonthForPage('positionMonth')):currentMonthForPage(getState()?.page);load(m,{force:true}).then(()=>{if(getState()?.page==='internManagement')refreshPanel();else global.renderPage?.();}).catch(refreshPanel);return true;}
     if(n.hasAttribute('data-v700-cancel-edit')){stateUI.editing='';refreshPanel();return true;}
-    if(n.hasAttribute('data-v700-edit')){stateUI.editing=n.dataset.v700Edit;refreshPanel();document.getElementById('v700-plan-form')?.scrollIntoView({block:'center'});return true;}
+    if(n.hasAttribute('data-v700-edit')){stateUI.activePanel='training';stateUI.editing=n.dataset.v700Edit;refreshPanel();document.getElementById('v700-plan-form')?.scrollIntoView({block:'center'});return true;}
     if(n.hasAttribute('data-v700-off')){
       if(!confirm('ปิดช่วงนี้จากแผนปัจจุบัน? ประวัติจะไม่ถูกลบ'))return true;
       runSave(()=>deactivatePlan(n.dataset.v700Off),n);return true;
@@ -325,7 +390,7 @@
       });
     });observer.observe(host,{childList:true});}
   }
-  const api={VERSION,ROOMS,roomForCode,monthBounds,overlaps,isOnLeave,hasPlanForStaff,hasPlanForIdentity,hasRegularMonth,isRegularOn,isTrainingOn,validatePositionAssignment,traineeBadgesForMentor,load,refreshPanel,
+  const api={VERSION,ROOMS,openTrainingPage,roomForCode,labelRoom,monthBounds,overlaps,isOnLeave,hasPlanForStaff,hasPlanForIdentity,hasRegularMonth,isRegularOn,isTrainingOn,validatePositionAssignment,traineeBadgesForMentor,load,refreshPanel,monthTrainees,dayMentorship,dayMentorOptions,saveMentor,
     _test:{between,identityOf,allPlans,candidatesFor,cache}};
   global.cnmiV700=api;
   if(typeof document!=='undefined'){

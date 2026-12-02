@@ -877,7 +877,7 @@ try {
     const label=labelOf(row);
     return `<div class="v434-position-item${row?.staff_id?'':' is-vacant'}" title="${esc(label)}">
       <div class="v434-position-code">${esc(label)}</div>
-      <div class="v434-position-staff">${staffHtml(row?.staff_id)}</div>
+      <div class="v434-position-staff">${staffHtml(row?.staff_id)}</div>${window.cnmiV703?.badgesForMentor?.(row?.staff_id,norm(row?.work_date))||''}
     </div>`;
   }
   function groupHtml(zone,rows){
@@ -888,6 +888,7 @@ try {
     </section>`;
   }
   function cardHtml(date){
+    window.cnmiV703?.ensureMonth?.(date.slice(0,7));
     const rows=rowsFor(date);
     if(!rows.length){
       if(noPositionDay(date))return '';

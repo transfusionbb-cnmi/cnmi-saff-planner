@@ -1,0 +1,27 @@
+/* v701 - compact workspace, clear actions and help on demand */
+.v701-page{gap:12px!important;max-width:100%;font-size:14px}
+.v701-page h2{margin:0;font-size:clamp(19px,2vw,23px);font-weight:750;letter-spacing:-.02em}
+.v701-subline{font-size:12px;color:#6a7e8d}
+.v701-topline,.v701-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.v701-tabs{display:flex;gap:4px;padding:4px;background:#eef3f7;border:1px solid #e0e9ef;border-radius:12px;flex-wrap:wrap}
+.v701-tab{appearance:none;border:0;border-radius:9px;background:transparent;color:#536a7b;padding:10px 15px;font:inherit;font-weight:650;cursor:pointer;white-space:nowrap}
+.v701-tab.is-active{background:#fff;color:#12658e;box-shadow:0 1px 4px rgba(14,49,76,.13)}
+.v701-tab:focus-visible,.v701-page button:focus-visible{outline:3px solid #8dd6f0;outline-offset:2px}
+.v701-month{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#5a7181}
+.v701-month input{border:1px solid #cddfe9;border-radius:9px;padding:8px 11px;font:inherit;background:#fff;color:#18374e}
+.v701-work-grid{display:grid;grid-template-columns:minmax(320px,.95fr) minmax(380px,1.25fr);gap:12px;align-items:start}
+.v701-workspace h3{margin:0 0 12px;font-size:15px;font-weight:730}
+.v701-page .v700-form{margin:0 0 10px;gap:10px}
+.v701-page .v700-form label{font-size:12px;font-weight:650;color:#334f65}
+.v701-page .v700-form input,.v701-page .v700-form select{padding:11px}
+.v701-bottom-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.v701-help-drawer{font-size:12px;color:#627988;max-width:100%}
+.v701-help-drawer summary{cursor:pointer;color:#587080;font-weight:700;padding:8px 6px;list-style-position:inside}
+.v701-help-drawer[open]{padding:6px 10px;background:#f6fafd;border:1px solid #deebf1;border-radius:10px}
+.v701-help-drawer ol{padding-left:20px;margin:9px 0}.v701-help-drawer li{margin:5px 0}
+.v701-empty-action{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;border-radius:8px;background:#f6fbff;font-size:13px}
+.v701-empty-action button{border:1px solid #b9d7ec;border-radius:8px;padding:7px;background:white;color:#12658e;cursor:pointer}
+.v701-history-panel .card{margin:0}.v701-page .v700-scroll{border-radius:8px}
+.v701-page .v700-table{min-width:540px}
+@media(max-width:950px){.v701-work-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.v701-tabs{width:100%;justify-content:space-between}.v701-tab{flex:1;padding:10px 8px;font-size:12px}.v701-month{width:100%;justify-content:space-between}.v701-work-grid{grid-template-columns:minmax(0,1fr)}.v701-page .card{padding:12px}}

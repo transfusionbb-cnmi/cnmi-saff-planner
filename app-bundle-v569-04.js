@@ -1692,6 +1692,7 @@ async function v651PublishCurrentPlan(key){
     // v700: a person with an explicit per-room phase plan is rendered by the new training panel.
     // Do not apply legacy whole-person/month trainee status to their regular rows.
     const id=row.trainee_staff_id ? `staff:${row.trainee_staff_id}` : `directory:${row.id}`;
+    if(window.cnmiV703?.readyFor?.(key))return false;
     if(window.cnmiV700?.hasPlanForIdentity?.(id)) return false;
     const linked=linkedStaffForTraineeRow(row);
     // External Intern/trainee names have no staff profile, so the directory remains the source of truth.
@@ -1738,8 +1739,10 @@ async function v651PublishCurrentPlan(key){
       const saved=hasPositionRowsInMonth(p,monthKey);
       if(saved)return true; // ประวัติที่บันทึกแล้วต้องไม่หาย แม้เปลี่ยนสถานะน้องใหม่/Inactive ภายหลัง
       // v700: one trainee may alternate training / regular repeatedly, per room.
-      if(window.cnmiV700?.hasRegularMonth?.(p.id,monthKey))return true;
-      if(window.cnmiV700?.hasPlanForStaff?.(p.id))return false; // this month: trainee only
+      if(!window.cnmiV703?.readyFor?.(monthKey)){
+        if(window.cnmiV700?.hasRegularMonth?.(p.id,monthKey))return true;
+        if(window.cnmiV700?.hasPlanForStaff?.(p.id))return false;
+      }
       if(!employmentOverlapsMonth(p,monthKey))return false;
       if(!isActivePerson(p)&&!employmentEnd(p))return false; // คนที่กำหนดวันสิ้นสุดยังคงเห็นชื่อในเดือนประวัติเดิม
       const pid=normId(p?.id),nick=normName(p?.nickname),full=normName(p?.full_name);
@@ -1899,7 +1902,11 @@ async function v651PublishCurrentPlan(key){
       .filter(r=>!window.cnmiV700?.hasPlanForIdentity?.(r.trainee_staff_id?`staff:${r.trainee_staff_id}`:`directory:${(directoryRows().find(d=>d.trainee_name===r.trainee_name)||{}).id}`))
       .forEach(r=>upsert({identity:identityOf(r),label:traineeLabel(r),type:r.trainee_type||'intern',staffId:r.trainee_staff_id||null,row:r}));
     const all=allActiveStaff();
-    return Array.from(map.values()).sort((a,b)=>{
+    const planned=window.cnmiV703?.readyFor?.(key)?window.cnmiV703.monthTrainees(key):(window.cnmiV700?.monthTrainees?.(key)||[]);
+    const plannedIds=new Set(planned.map(p=>p.staffId).filter(Boolean).map(normId));
+    const plannedNames=new Set(planned.map(p=>normName(p.label)));
+    const legacy=Array.from(map.values()).filter(p=>!plannedIds.has(normId(p.staffId||''))&&!plannedNames.has(normName(p.label)));
+    return [...planned,...legacy].sort((a,b)=>{
       const aLinked=a.linkedStaffId ? all.findIndex(p=>normId(p.id)===normId(a.linkedStaffId)) : -1;
       const bLinked=b.linkedStaffId ? all.findIndex(p=>normId(p.id)===normId(b.linkedStaffId)) : -1;
       const ar=aLinked>=0 ? aLinked : 10000;
@@ -1913,14 +1920,9 @@ async function v651PublishCurrentPlan(key){
   /* ----- slot settings ----- */
   function slotSetting(date){return(S()?.manualDaySlotSettingsV273||[]).find(r=>normDate(r?.work_date)===normDate(date))||null;}
   function actualPositionCount(rows,date){
-    const allowed=new Set(normalPositionStaff(date.slice(0,7)).filter(p=>
-      window.cnmiV700?.hasPlanForStaff?.(p.id)
-        ? window.cnmiV700.isRegularOn(p.id,date)
-        : (!window.cnmiV697?.eligibleOn || window.cnmiV697.eligibleOn(p,date))
-    ).map(p=>normId(p.id)));
-    return new Set(rows.filter(r=>normDate(r?.work_date)===normDate(date)&&r.staff_id&&allowed.has(normId(r.staff_id))&&r.position_code&&(
-      !window.cnmiV700?.hasPlanForStaff?.(r.staff_id) || window.cnmiV700.isRegularOn(r.staff_id,date,window.cnmiV700.roomForCode(r.position_code))
-    )).map(r=>normId(r.staff_id))).size;
+    // Count only persisted real positions. V703 trainee records never increase staff slots.
+    return new Set(rows.filter(r=>normDate(r?.work_date)===normDate(date)&&r.staff_id&&r.position_code)
+      .map(r=>normId(r.staff_id))).size;
   }
   function ensureSlotLoad(key){
     if(slotLoading.has(key)||!window.cnmiV273?.loadSlotSettings)return;
@@ -1951,28 +1953,53 @@ async function v651PublishCurrentPlan(key){
     const leaveAttrs=leave?` data-v291-leave-label="${esc(leaveType)}" title="${esc(`${leaveType} · Admin ยังเลือกตำแหน่งหรือเว้นว่างได้`)}"`:'';
     const cellClass=`v275-position-day${leave?` leave v291-leave-dropdown ${leaveClassName}`:''}${!allowed?' v462-lifecycle-off':''}`;
     if(!allowed&&!code)return `<td class="${esc(cellClass)}"><span class="v462-lifecycle-cell">${esc(window.cnmiV700?.hasPlanForStaff?.(person.id)?'ช่วงฝึก / ไม่ใช่ตัวจริง':(life||'ไม่อยู่ในช่วงใช้งาน'))}</span></td>`;
-    if(!editable)return `<td class="${esc(cellClass)}" data-date="${esc(date)}" data-staff-id="${esc(person.id)}"${leaveAttrs}>${leave?leaveBadge(leave):''}${code?`<button type="button" class="v275-position-pill" data-v275-job="${esc(code)}">${esc(code)}</button>`:''}${code&&window.cnmiV700?.traineeBadgesForMentor?.(person.id,date,code)||''}${!allowed&&code?`<small class="v462-preserved-note">เก็บจากตารางเดิม</small>`:''}</td>`;
+    if(!editable)return `<td class="${esc(cellClass)}" data-date="${esc(date)}" data-staff-id="${esc(person.id)}"${leaveAttrs}>${leave?leaveBadge(leave):''}${code?`<button type="button" class="v275-position-pill" data-v275-job="${esc(code)}">${esc(code)}</button>`:''}${code&&window.cnmiV703?.badgesForMentor?.(person.id,date)||window.cnmiV700?.traineeBadgesForMentor?.(person.id,date,code)||''}${!allowed&&code?`<small class="v462-preserved-note">เก็บจากตารางเดิม</small>`:''}</td>`;
     if(!allowed&&code)return `<td class="${esc(cellClass)}" data-date="${esc(date)}" data-staff-id="${esc(person.id)}"${leaveAttrs}>${leave?leaveBadge(leave):''}<button type="button" class="v275-position-pill" data-v275-job="${esc(code)}">${esc(code)}</button><small class="v462-preserved-note">เก็บจากตารางเดิม • ${esc(life||'นอกช่วงใช้งาน')}</small></td>`;
-    return `<td class="${esc(cellClass)}"${leaveAttrs}><div class="v275-position-cell" data-v275-position-cell data-date="${esc(date)}" data-staff-id="${esc(person.id)}"><select data-v275-position-select aria-label="เลือกตำแหน่ง ${esc(staffName(person))} วันที่ ${esc(date)}${leave?` (${esc(leaveType)})`:''}">${positionOptions(code)}</select>${code?`<button type="button" class="v275-info" data-v275-job="${esc(code)}">i</button>`:''}${code&&window.cnmiV700?.traineeBadgesForMentor?.(person.id,date,code)||''}<small data-v275-status></small></div></td>`;
+    return `<td class="${esc(cellClass)}"${leaveAttrs}><div class="v275-position-cell" data-v275-position-cell data-date="${esc(date)}" data-staff-id="${esc(person.id)}"><select data-v275-position-select aria-label="เลือกตำแหน่ง ${esc(staffName(person))} วันที่ ${esc(date)}${leave?` (${esc(leaveType)})`:''}">${positionOptions(code)}</select>${code?`<button type="button" class="v275-info" data-v275-job="${esc(code)}">i</button>`:''}${code&&window.cnmiV703?.badgesForMentor?.(person.id,date)||window.cnmiV700?.traineeBadgesForMentor?.(person.id,date,code)||''}<small data-v275-status></small></div></td>`;
   }
   function traineeCell(item,date,rows,editable){
     if(isWeekendSafe(date)||isHolidaySafe(date))return `<td class="v275-position-day off"></td>`;
-    // v697: stop rendering a duplicate trainee assignment after regular start.
+    if(item.source==='v703'){
+      const a=window.cnmiV703;
+      if(!a.dayVisible(item,date))return `<td class="v275-position-day v703-unavailable"></td>`;
+      const leave=item.staffId?leaveOn(item.staffId,date,{hideNoDuty:true}):null;
+      if(leave)return `<td class="v275-position-day leave">${leaveBadge(leave)}</td>`;
+      const saved=a.dayRecord(item.identity,date),row=item.staffId?positionRow(rows,item.staffId,date):null;
+      const code=row?.position_code||'';
+      const training=saved?.mode==='training'&&!code;
+      // An actual persisted real position takes precedence over legacy phase dates.
+      const mentorId=training?String(saved.mentor_staff_id||''):'';
+      const room=training?saved.room_code:'';
+      const active=training?'__training__':code;
+      if(!editable){
+        if(training)return `<td class="v275-position-day trainee v703-trainee-day"><span class="v703-room">${esc(a.roomName(room))}</span><b>ฝึกกับ ${esc(staffName(mentorId))}</b></td>`;
+        return `<td class="v275-position-day ${code?'':'v703-unavailable'}">${code?`<button class="v275-position-pill" data-v275-job="${esc(code)}">${esc(code)}</button>`:'<span class="muted">—</span>'}</td>`;
+      }
+      const dutyOptions=`<option value="">ว่าง</option>${item.type==='intern'?'':positionMasters().map(m=>{const c=positionCode(m);return `<option value="${esc(c)}" ${active===c?'selected':''}>${esc(c)}</option>`;}).join('')}<option value="__training__" ${training?'selected':''}>ผู้รับการฝึก</option>`;
+      return `<td class="v275-position-day v703-trainee-day" data-v703-cell data-date="${esc(date)}" data-key="${esc(item.identity)}" data-staff-id="${esc(item.staffId||'')}" data-trainee-type="${esc(item.type)}" data-before="${esc(active)}">
+        <div class="v703-cell-content" data-v275-position-cell data-date="${esc(date)}" data-staff-id="${esc(item.staffId||'')}">
+          <select data-v703-duty aria-label="ตำแหน่งหรือผู้รับการฝึก ${esc(item.label)} วันที่ ${esc(date)}">${dutyOptions}</select>
+          <div class="v703-mentor-row" ${training?'':'hidden'}>
+            <select data-v703-mentor aria-label="เลือกพี่เลี้ยง ${esc(item.label)}">${a.mentorOptions(date,item.staffId,mentorId,room||'')}</select>
+          </div><small data-v275-status></small>
+        </div></td>`;
+    }
+    // Keep historical rows that were created in the old mentorship system.
     const linked=(S()?.staff||[]).find(p=>normId(p?.id)===normId(item.linkedStaffId||item.staffId||''));
     if(linked?.daily_position_start_date && window.cnmiV697?.eligibleOn?.(linked,date))
       return `<td class="v275-position-day trainee"><small>เริ่มจัดตำแหน่งปกติ</small></td>`;
     const leave=item.staffId?leaveOn(item.staffId,date,{hideNoDuty:true}):null;if(leave)return `<td class="v275-position-day leave">${leaveBadge(leave)}</td>`;
     const a=assignmentFor(item.identity,date),mentorId=a?.mentor_staff_id||'',mrow=mentorId?positionRow(rows,mentorId,date):null,mcode=mrow?.position_code||'',bad=mentorId&&(leaveOn(mentorId,date,{hideNoDuty:true})||!mrow);
-    if(!editable){return `<td class="v275-position-day trainee ${bad?'bad':''}" data-date="${esc(date)}">${mentorId?`<b>${bad?'กรุณาเลือกพี่เลี้ยงแทน':`ติดตาม ${esc(staffName(mentorId))}`}</b>${mcode?`<button type="button" class="v275-position-pill" data-v275-job="${esc(mcode)}">${esc(mcode)}</button>`:''}`:'<span class="muted">ยังไม่กำหนดพี่เลี้ยง</span>'}<small>ไม่นับ Slot</small></td>`;}
-    return `<td class="v275-position-day trainee ${bad?'bad':''}"><div class="v275-mentor-cell" data-v275-mentor-cell data-date="${esc(date)}" data-identity="${esc(item.identity)}" data-type="${esc(item.type)}" data-label="${esc(item.label)}" data-trainee-staff-id="${esc(item.staffId||'')}"><select data-v275-mentor-select>${mentorOptions(mentorId,item.staffId)}</select><span>${bad?'กรุณาเลือกพี่เลี้ยงแทน':(mcode||'เลือกพี่เลี้ยงแทนตำแหน่ง')}</span><small>ไม่นับ Slot</small><small data-v275-status></small></div></td>`;
+    if(!editable){return `<td class="v275-position-day trainee ${bad?'bad':''}" data-date="${esc(date)}">${mentorId?`<b>${bad?'เปลี่ยนพี่เลี้ยง':`ฝึกกับ ${esc(staffName(mentorId))}`}</b>${mcode?`<button type="button" class="v275-position-pill" data-v275-job="${esc(mcode)}">${esc(mcode)}</button>`:''}`:'<span class="muted">—</span>'}</td>`;}
+    return `<td class="v275-position-day trainee ${bad?'bad':''}"><div class="v275-mentor-cell" data-v275-mentor-cell data-date="${esc(date)}" data-identity="${esc(item.identity)}" data-type="${esc(item.type)}" data-label="${esc(item.label)}" data-trainee-staff-id="${esc(item.staffId||'')}"><select data-v275-mentor-select>${mentorOptions(mentorId,item.staffId)}</select><span>${bad?'เปลี่ยนพี่เลี้ยง':(mcode||'')}</span><small data-v275-status></small></div></td>`;
   }
   function positionMatrix(key,rows,editable){
-    const dates=monthDates(key),regular=normalPositionStaff(key),trainees=traineeRowsForMonth(key),b=fiscalBounds(key),yearRows=fiscalCache.get(b.cacheKey)||(S()?.positions||[]).filter(r=>normDate(r?.work_date)>=b.start&&normDate(r?.work_date)<=b.end);
+    const dates=monthDates(key),trainees=traineeRowsForMonth(key),plannedStaffIds=new Set(trainees.filter(t=>['v702','v703'].includes(t.source)&&t.staffId).map(t=>normId(t.staffId))),regular=normalPositionStaff(key).filter(p=>!plannedStaffIds.has(normId(p.id))),b=fiscalBounds(key),yearRows=fiscalCache.get(b.cacheKey)||(S()?.positions||[]).filter(r=>normDate(r?.work_date)>=b.start&&normDate(r?.work_date)<=b.end);
     const staffOrder=new Map(allActiveStaff().map((p,index)=>[normId(p.id),index]));
     const displayRows=[
       ...regular.map((person,index)=>({kind:'regular',person,rank:staffOrder.get(normId(person.id))??(5000+index),label:staffName(person)})),
       ...trainees.map((item,index)=>{const linkedId=item.linkedStaffId||item.staffId||'';return {kind:'trainee',item,rank:linkedId?(staffOrder.get(normId(linkedId))??(6000+index)):(10000+index),label:item.label||''};})
-    ].sort((a,b)=>a.rank-b.rank||String(a.label).localeCompare(String(b.label),'th'));
+    ]; // Always render trainees after the last MT staff row, like the original Excel sheet.
     const bodyHtml=displayRows.map(entry=>{
       if(entry.kind==='regular'){
         const p=entry.person;
@@ -1982,7 +2009,7 @@ async function v651PublishCurrentPlan(key){
       const linked=item.staffId?(S()?.staff||[]).find(p=>normId(p?.id)===normId(item.staffId)):null;
       const color=linked?staffColorSafe(linked):'';
       const style=linked?` style="--staff-bg:${esc(color)};--staff-fg:${esc(textColorSafe(color))}"`:'';
-      return `<tr class="v275-trainee-row"><th class="v275-sticky-name trainee-name"${style}><b>${esc(item.label)}</b><small>${esc(item.type==='intern'?'Intern':'น้องใหม่')}</small></th><td class="v275-sticky-summary">${traineeSummary(item,key)}</td>${dates.map(d=>traineeCell(item,d,rows,editable)).join('')}</tr>`;
+      return `<tr class="v275-trainee-row"><th class="v275-sticky-name trainee-name"${style}><b>${esc(item.label)}</b><small>${esc(item.type==='intern'?'Intern':'น้องใหม่')}</small></th><td class="v275-sticky-summary">${['v702','v703'].includes(item.source)?(item.staffId?summaryHtml({id:item.staffId},rows,yearRows):'<small>ผู้ฝึก · ไม่นับ Slot</small>'):traineeSummary(item,key)}</td>${dates.map(d=>traineeCell(item,d,rows,editable)).join('')}</tr>`;
     }).join('');
     return `<div class="v275-position-wrap"><table class="v275-position-table"><thead><tr><th class="v275-sticky-name">เจ้าหน้าที่</th><th class="v275-sticky-summary">สรุปตำแหน่ง</th>${dates.map(dateHead).join('')}</tr></thead><tbody><tr class="v275-count-row"><th class="v275-sticky-name">จำนวนคน</th><td class="v275-sticky-summary"><b>คน/Slot</b><small>${editable?'กรอกเป้าหมายเอง':'จำนวนจริง/เป้าหมาย'}</small></td>${dates.map(d=>countCell(d,rows,editable)).join('')}</tr>${bodyHtml}</tbody></table></div>`;
   }
@@ -1990,24 +2017,26 @@ async function v651PublishCurrentPlan(key){
     const b=fiscalBounds(key),yearRows=fiscalCache.get(b.cacheKey)||(S()?.positions||[]).filter(r=>normDate(r?.work_date)>=b.start&&normDate(r?.work_date)<=b.end),data=normalPositionStaff(key).map(p=>({p,...positionSummary(p,rows,yearRows)}));
     return `<div class="card v275-admin-position-stats"><div class="section-title"><div><h3>สถิติตำแหน่งสำหรับ Admin</h3><p class="hint">Staff จะดูสรุปจากคอลัมน์ที่ 2 จึงไม่แสดงตารางนี้ในหน้า Staff</p></div></div><div class="table-wrap"><table><thead><tr><th>เจ้าหน้าที่</th><th>เดือนนี้</th><th>BB</th><th>Donor</th><th>ออกหน่วย</th><th>ตำแหน่งที่ทำ</th><th>สะสมปีงบ</th></tr></thead><tbody>${data.map(r=>`<tr><td><b>${esc(staffName(r.p))}</b></td><td>${r.total}</td><td>${r.bb}</td><td>${r.donor}</td><td>${r.outing}</td><td>${esc(r.top||'-')}</td><td>${r.yearTotal}</td></tr>`).join('')}</tbody></table></div></div>`;
   }
-  function schedulePositionLoads(key){ensureSlotLoad(key);scheduleFiscal(key);if(!S()?.traineeDirectoryLoadedV273&&DB()){DB().from('manual_trainee_directory').select('*').order('created_at',{ascending:false}).then(res=>{if(!res.error&&S()){S().traineeDirectoryV273=res.data||[];S().traineeDirectoryLoadedV273=true;if(['positionMonth','positionMonthView'].includes(S()?.page))rerender(snapshot('.v275-position-wrap'));}});}if(!S()?.trainingAssignmentsLoadedAtV271)window.cnmiV271?.loadTrainingAssignments?.({force:true}).then(()=>{if(['positionMonth','positionMonthView'].includes(S()?.page))rerender(snapshot('.v275-position-wrap'));});}
+  function schedulePositionLoads(key){
+    window.cnmiV703?.ensureMonth?.(key);
+    ensureSlotLoad(key);scheduleFiscal(key);if(!S()?.traineeDirectoryLoadedV273&&DB()){DB().from('manual_trainee_directory').select('*').order('created_at',{ascending:false}).then(res=>{if(!res.error&&S()){S().traineeDirectoryV273=res.data||[];S().traineeDirectoryLoadedV273=true;if(['positionMonth','positionMonthView'].includes(S()?.page))rerender(snapshot('.v275-position-wrap'));}});}if(!S()?.trainingAssignmentsLoadedAtV271)window.cnmiV271?.loadTrainingAssignments?.({force:true}).then(()=>{if(['positionMonth','positionMonthView'].includes(S()?.page))rerender(snapshot('.v275-position-wrap'));});}
   function renderAdminPosition(){
     if(!isAdminSafe()){try{return noPermission();}catch(_){return'<div class="card">ไม่มีสิทธิ์</div>';}}
     const key=S()?.positionMonthKey||S()?.monthKey||new Date().toISOString().slice(0,7);schedulePositionLoads(key);const rows=positionRows(key);
-    return `<div class="v275-page"><div class="card"><div class="section-title"><div><h2>จัดตารางตำแหน่งกลางวัน รายเดือน</h2><p class="hint">Admin กำหนดจำนวนคนเองในแถว คน/Slot และเลือกพี่เลี้ยงของน้องใหม่/Intern ในช่องวันที่แทนตำแหน่งงาน</p></div><span class="badge green">Manual</span></div><div class="toolbar"><label>เดือน <input type="month" id="positionMonthInput" value="${esc(key)}"></label><button class="ghost-btn" type="button" data-v275-refresh-position>รีเฟรชข้อมูลล่าสุด</button><button class="ghost-btn danger" type="button" data-clear-month-positions>ล้างการจัดตำแหน่งเดือนนี้ (ลบข้อมูล)</button></div></div>${positionMatrix(key,rows,true)}${positionStatsForAdmin(key,rows)}</div>`;
+    return `<div class="v275-page"><div class="card"><div class="section-title"><div><h2>ตำแหน่งกลางวัน · รายเดือน</h2></div><span class="badge green">Manual</span></div><div class="toolbar"><label>เดือน <input type="month" id="positionMonthInput" value="${esc(key)}"></label><button class="ghost-btn" type="button" data-page="internManagement">+ ทะเบียนผู้ฝึก</button><button class="ghost-btn" type="button" data-v275-refresh-position>รีเฟรช</button><button class="ghost-btn danger" type="button" data-clear-month-positions>ล้างการจัดตำแหน่งเดือนนี้ (ลบข้อมูล)</button></div></div>${positionMatrix(key,rows,true)}${positionStatsForAdmin(key,rows)}</div>`;
   }
   function renderStaffPosition(){
     const key=S()?.positionMonthViewKey||S()?.monthKey||new Date().toISOString().slice(0,7);schedulePositionLoads(key);const rows=positionRows(key);
     const pending=!(rows||[]).some(r=>!!r?.position_code);
     const pendingNotice=pending ? `<div class="notice v697-position-pending" style="margin:10px 0;padding:10px 12px;border-radius:10px;">เดือนนี้ยังไม่มีการบันทึกตำแหน่งกลางวันจริงของเจ้าหน้าที่ • ตารางนี้เป็นแบบอ่านอย่างเดียว ต้องให้ Admin จัดตำแหน่งก่อน</div>` : '';
-    return `<div class="v275-page">${pendingNotice}<div class="card"><div class="section-title"><div><h2>ตารางตำแหน่งกลางวัน รายเดือน</h2><p class="hint">เลื่อนแนวนอนได้โดยคอลัมน์เจ้าหน้าที่และสรุปตำแหน่งจะคงอยู่</p></div><span class="badge blue">อ่านอย่างเดียว</span></div><div class="toolbar"><label>เดือน <input type="month" id="positionMonthViewInput" value="${esc(key)}"></label></div></div>${positionMatrix(key,rows,false)}</div>`;
+    return `<div class="v275-page">${pendingNotice}<div class="card"><div class="section-title"><div><h2>ตำแหน่งกลางวัน · รายเดือน</h2></div><span class="badge blue">อ่านอย่างเดียว</span></div><div class="toolbar"><label>เดือน <input type="month" id="positionMonthViewInput" value="${esc(key)}"></label></div></div>${positionMatrix(key,rows,false)}</div>`;
   }
-  async function savePosition(cell,code){
+  async function savePosition(cell,code,{skipRerender=false}={}){
     const date=normDate(cell?.dataset?.date),staffId=normId(cell?.dataset?.staffId),status=cell?.querySelector('[data-v275-status]');if(!date||!staffId||!DB())return;
     const checked=window.cnmiV700?.validatePositionAssignment?.(staffId,date,code);
     if(checked&&!checked.ok){if(status)status.textContent='ไม่ผ่านสิทธิ์ตามแผนฝึก';toast(checked.message,'error');return;}
     if(status)status.textContent='กำลังบันทึก…';
-    try{const d1=await DB().from('daily_positions').delete().eq('work_date',date).eq('staff_id',staffId);if(d1.error)throw d1.error;if(code){const d2=await DB().from('daily_positions').delete().eq('work_date',date).eq('position_code',code);if(d2.error)throw d2.error;}let saved=null;if(code){const m=positionByCode(code,date)||{},payload={work_date:date,position_code:code,zone:m.zone||'',break_time:m.break_time||'-',main_rule:m.main_rule||'',job_desc:m.job_desc||'',staff_id:staffId,updated_by:currentStaff()};const ins=await DB().from('daily_positions').insert(payload).select('*').single();if(ins.error)throw ins.error;saved=ins.data;}await DB().from('daily_position_day_status').upsert({work_date:date,month_key:date.slice(0,7),status:'draft',updated_by:currentStaff()},{onConflict:'work_date'});if(S()){S().positions=(S().positions||[]).filter(r=>!(normDate(r.work_date)===date&&(normId(r.staff_id)===staffId||(code&&String(r.position_code||'')===code))));if(saved)S().positions.push(saved);}fiscalCache.delete(fiscalBounds(date.slice(0,7)).cacheKey);if(status)status.textContent='บันทึกแล้ว';rerender(snapshot('.v275-position-wrap'));}catch(e){if(status)status.textContent='บันทึกไม่สำเร็จ';toast(friendly(e),'error');}
+    try{const d1=await DB().from('daily_positions').delete().eq('work_date',date).eq('staff_id',staffId);if(d1.error)throw d1.error;if(code){const d2=await DB().from('daily_positions').delete().eq('work_date',date).eq('position_code',code);if(d2.error)throw d2.error;}let saved=null;if(code){const m=positionByCode(code,date)||{},payload={work_date:date,position_code:code,zone:m.zone||'',break_time:m.break_time||'-',main_rule:m.main_rule||'',job_desc:m.job_desc||'',staff_id:staffId,updated_by:currentStaff()};const ins=await DB().from('daily_positions').insert(payload).select('*').single();if(ins.error)throw ins.error;saved=ins.data;}await DB().from('daily_position_day_status').upsert({work_date:date,month_key:date.slice(0,7),status:'draft',updated_by:currentStaff()},{onConflict:'work_date'});if(S()){S().positions=(S().positions||[]).filter(r=>!(normDate(r.work_date)===date&&(normId(r.staff_id)===staffId||(code&&String(r.position_code||'')===code))));if(saved)S().positions.push(saved);}fiscalCache.delete(fiscalBounds(date.slice(0,7)).cacheKey);if(status)status.textContent='บันทึกแล้ว';if(!skipRerender)rerender(snapshot('.v275-position-wrap'));return true;}catch(e){if(status)status.textContent='บันทึกไม่สำเร็จ';toast(friendly(e),'error');return false;}
   }
   function queuePosition(cell,code){const k=`${cell?.dataset?.staffId}|${cell?.dataset?.date}`;clearTimeout(positionTimers.get(k));positionTimers.set(k,setTimeout(()=>savePosition(cell,code),220));}
   async function saveMentor(cell,mentorId){
@@ -2122,6 +2151,47 @@ async function v651PublishCurrentPlan(key){
     const pos=e.target?.closest?.('[data-v275-position-cell]');if(pos){e.preventDefault();e.stopImmediatePropagation();pos.classList.remove('drag-over');const code=e.dataTransfer?.getData('v275Position');if(code){const sel=pos.querySelector('[data-v275-position-select]');if(sel)sel.value=code;queuePosition(pos,code);}}
   },true);
   document.addEventListener('change',e=>{
+    const duty=e.target?.closest?.('[data-v703-duty]');
+    if(duty){
+      e.stopImmediatePropagation();const td=duty.closest('[data-v703-cell]');if(!td)return;
+      const mentorRow=td.querySelector('.v703-mentor-row'),mentor=td.querySelector('[data-v703-mentor]'),status=td.querySelector('[data-v275-status]');
+      if(duty.value==='__training__'){
+        mentorRow.hidden=false;mentor.value='';
+        status.textContent='เลือกพี่เลี้ยงเพื่อบันทึก';mentor.focus();return;
+      }
+      if(td.dataset.traineeType==='intern'&&duty.value){duty.value=td.dataset.before||'';status.textContent='Intern เป็นผู้ฝึกเท่านั้น';return;}
+      const date=td.dataset.date,key=td.dataset.key,staffId=td.dataset.staffId,code=duty.value;
+      duty.disabled=true;mentor.disabled=true;status.textContent='กำลังบันทึก…';
+      (async()=>{
+        if(staffId){const ok=await savePosition(td.querySelector('[data-v275-position-cell]'),code,{skipRerender:true});if(!ok)throw new Error('บันทึกตำแหน่งไม่สำเร็จ');}
+        await window.cnmiV703.saveMode(key,date,code?'position':'none');
+        rerender(snapshot('.v275-position-wrap'));
+      })().catch(error=>{duty.disabled=false;mentor.disabled=false;duty.value=td.dataset.before||'';status.textContent='บันทึกไม่สำเร็จ';toast(error.message,'error');}).finally(()=>{duty.disabled=false;mentor.disabled=false;});
+      return;
+    }
+    const trainingMentor=e.target?.closest?.('[data-v703-mentor]');
+    if(trainingMentor){
+      e.stopImmediatePropagation();const td=trainingMentor.closest('[data-v703-cell]');if(!td)return;
+      const duty=td.querySelector('[data-v703-duty]'),status=td.querySelector('[data-v275-status]');
+      if(!trainingMentor.value){status.textContent='เลือกพี่เลี้ยง';return;}
+      duty.disabled=true;trainingMentor.disabled=true;status.textContent='กำลังบันทึก…';
+      window.cnmiV703.saveTraining(td.dataset.key,td.dataset.date,trainingMentor.value)
+        .then(saved=>{if(saved){rerender(snapshot('.v275-position-wrap'));}else{status.textContent='ไม่ได้เปลี่ยน';duty.value=td.dataset.before||'';}})
+        .catch(error=>{duty.value=td.dataset.before||'';status.textContent='บันทึกไม่สำเร็จ';toast(error.message,'error');})
+        .finally(()=>{duty.disabled=false;trainingMentor.disabled=false;});
+      return;
+    }
+    const monthlyMentor=e.target?.closest?.('[data-v702-mentor-select]');
+    if(monthlyMentor){
+      e.stopImmediatePropagation();
+      const status=monthlyMentor.parentElement?.querySelector('[data-v702-status]');
+      monthlyMentor.disabled=true;
+      if(status)status.textContent='กำลังบันทึก';
+      window.cnmiV700?.saveMentor?.(monthlyMentor.dataset.planId,monthlyMentor.dataset.date,monthlyMentor.value)
+        .then(()=>{if(status)status.textContent='บันทึกแล้ว';rerender(snapshot('.v275-position-wrap'));})
+        .catch(error=>{monthlyMentor.disabled=false;if(status)status.textContent='บันทึกไม่สำเร็จ';toast(error?.message||'บันทึกพี่เลี้ยงไม่สำเร็จ','error');});
+      return;
+    }
     const pos=e.target?.closest?.('[data-v275-position-select]');if(pos){e.stopImmediatePropagation();queuePosition(pos.closest('[data-v275-position-cell]'),pos.value);return;}
     const mentor=e.target?.closest?.('[data-v275-mentor-select]');if(mentor){e.stopImmediatePropagation();queueMentor(mentor.closest('[data-v275-mentor-cell]'),mentor.value);return;}
     const slot=e.target?.closest?.('[data-v275-slot]');if(slot){e.stopImmediatePropagation();queueSlot(slot);}

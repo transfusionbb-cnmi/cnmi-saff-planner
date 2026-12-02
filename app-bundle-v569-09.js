@@ -4679,13 +4679,13 @@ try {
         ]
       },
       {
-        id:'positions-admin', anchor:'positionMonth', members:['positionMonth','positionManagement','internManagement'], label:'ตำแหน่ง / Intern', emoji:'🧩', adminOnly:true,
+        id:'positions-admin', anchor:'positionMonth', members:['positionMonth','positionManagement','internManagement'], label:'ตำแหน่งกลางวัน', emoji:'🧩', adminOnly:true,
         active:()=>['positionMonth','positionManagement','internManagement'].includes(page()),
         children:[
           {key:'position-plan',label:'จัดตำแหน่งรายเดือน',kind:'month',page:'positionMonth',requiresNav:'positionMonth'},
           {key:'position-master',label:'จัดการตำแหน่งหลัก',kind:'settings',page:'positionManagement',requiresNav:'positionManagement'},
           // v700: one training workspace. Old /intern?section=mentor/registry/history deep links remain readable.
-          {key:'intern-add',label:'จัดการผู้ฝึกและแผนฝึก',kind:'trainee',page:'internManagement',viewKey:'intern',view:'add',requiresNav:'internManagement'}
+          {key:'intern-add',label:'ทะเบียนผู้ฝึก',kind:'trainee',page:'internManagement',viewKey:'intern',view:'add',requiresNav:'internManagement'}
         ]
       },
       {

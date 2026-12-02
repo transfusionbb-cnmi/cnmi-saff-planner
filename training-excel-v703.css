@@ -1,0 +1,31 @@
+/* v703 compact Excel-style trainee controls; do not alter the roster/calendar structure. */
+.v703-settings{display:flex;flex-direction:column;gap:12px;max-width:100%}
+.v703-settings-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.v703-settings-head h2{margin:0;font-size:20px;letter-spacing:-.02em}
+.v703-settings-grid{display:grid;grid-template-columns:minmax(285px,.8fr) minmax(320px,1.2fr);gap:12px;align-items:start}
+.v703-directory-form{display:grid;gap:11px}
+.v703-directory-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:680;color:#345066}
+.v703-directory-form input,.v703-directory-form select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:10px 12px;border:1px solid #cadbe7;border-radius:10px;color:#183a51;background:#fff;font-size:13px}
+.v703-directory-form [hidden],.v703-mentor-row[hidden]{display:none!important}
+.v703-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v703-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.v703-directory-list h3{font-size:15px;margin:0 0 10px}
+.v703-directory-list .v700-table small{display:block;color:#768899;font-size:10px}
+.v703-history{padding:10px 13px;color:#6d8093;font-size:12px}
+.v703-history summary{cursor:pointer;font-weight:700}
+.v275-position-table .v703-trainee-day{background:#fffaf2!important;min-width:108px!important;vertical-align:middle!important}
+.v275-position-table .v703-unavailable{background:#f8fafc!important}
+.v275-position-table .v703-cell-content{display:flex;flex-direction:column;gap:4px;min-width:104px;max-width:160px}
+.v275-position-table .v703-cell-content select{box-sizing:border-box;width:100%;max-width:160px;font-size:10px!important;padding:6px 4px!important;border:1px solid #b5cadd;border-radius:7px;background:white;color:#23405d}
+.v275-position-table .v703-cell-content [data-v703-duty]:has(option[value="__training__"]:checked){background:#fff1d9;border-color:#dbab55;color:#8b4a0b}
+.v275-position-table .v703-mentor-row select{border-color:#e1b16d;background:#fffefa;color:#65471f}
+.v275-position-table .v703-cell-content [data-v275-status]{display:block;min-height:0;color:#2a7a54;line-height:1.15;font-size:9px}
+.v275-position-table .v703-room{font-size:9px;color:#77522c;line-height:1.2;display:block;white-space:normal}
+.v275-position-table .v703-trainee-day b{font-size:10px;color:#8b4a0b;line-height:1.25}
+.v275-position-table tr.v275-trainee-row>th.v275-sticky-name{background:#fff3e4!important;color:#8d430d!important}
+.v703-mentor-badge{display:block;border-radius:6px;background:#fff1d9;color:#9a5210;font-size:10px;padding:3px 5px;margin-top:4px;font-weight:700;white-space:normal}
+.v434-position-staff+.v703-mentor-badge{margin:5px 0 0}
+/* Former duplicate day planner is removed from display; month grid is the single editor. */
+#v700-day-panel{display:none!important}
+@media(max-width:880px){.v703-settings-grid{grid-template-columns:1fr}.v275-position-table .v703-trainee-day{min-width:120px!important}}
+@media(max-width:480px){.v703-dates{grid-template-columns:1fr}.v703-directory-form{padding:12px}.v275-position-table .v703-cell-content select{font-size:11px!important}}
