@@ -1,12 +1,12 @@
 {
-  "version": "704",
-  "base_version": "703",
-  "title": "Staff Planner v704 — Performance Hotfix",
+  "version": "709",
+  "base_version": "704",
+  "title": "Staff Planner v709 — หยุดวงจรค้างและแยก Runtime ตามเมนู",
   "changes": [
-    "ลดการโหลด Slot และทะเบียนผู้ฝึกซ้ำในตารางตำแหน่งกลางวัน",
-    "ลดการวาดตารางรุ่นเก่าที่ซ้ำกับตารางปัจจุบัน และแก้เลขเวอร์ชันที่แสดงไม่ตรง",
-    "ไม่มีการเปลี่ยนโครงสร้างฐานข้อมูลในรุ่นนี้"
+    "หยุด Sidebar และป้ายชื่อห้องที่เขียน DOM ซ้ำจนเกิดวงจร",
+    "จำกัดการโหลด Slot และรอบวาดหน้าจอซ้ำ พร้อมตัววัดการทำงาน",
+    "แยก Core / Router / ผู้ฝึก / ยอดสะสม / OT-HR / แพทย์ โดยคงลำดับการทำงานเดิม",
+    "ไม่ต้องรัน SQL เพิ่ม และไม่ลบข้อมูลย้อนหลัง"
   ],
-  "requires_new_sql": false,
-  "notes": "Deploy over the supplied v703 snapshot. No new SQL. Existing database prerequisites from earlier releases still apply."
+  "requires_new_sql": false
 }

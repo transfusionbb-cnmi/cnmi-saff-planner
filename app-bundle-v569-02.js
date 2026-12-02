@@ -741,7 +741,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV225 = { buildWeeklyRotationPlan, renderPositionsPageV225, renderPositionOverviewModalV225, staffForMonthlyTemplate, daySlotsForCount };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-02.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v225-weekly-rotation-position-plan.js", error); }
@@ -1377,7 +1377,7 @@ try {
   setTimeout(() => { if (state?.page === 'positionManagement') loadConfigs226(false).then(() => { if (state?.page === 'positionManagement') renderPositionManagement226(); }); }, 160);
   window.cnmiV227 = { loadConfigs226, currentConfigs226, buildWeeklyRotationPlan226, renderPositionManagement226, renderPositionsPage226, outingTemplateSlots, displayZone, slotCountedWorkingStaffToday, isTraineeExcludedFromSlot };
   window.cnmiV226 = window.cnmiV227;
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-02.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v227-manual-as-blood-bank-zone.js", error); }
@@ -1780,7 +1780,7 @@ try {
     };
   }
 
-  console.info(`${VERSION_V228} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-02.js",`${VERSION_V228} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v230-weekly-leave-aware-position-plan-final.js", error); }
@@ -2427,7 +2427,7 @@ try {
   setTimeout(() => {
     const target = observerTarget231();
     if (target && window.MutationObserver) {
-      const mo = new MutationObserver(() => { fixTopbarTitle231(); injectBaseSlotConfig231(); });
+      const mo = window.cnmiPerf.observe("patch-v231-main-slot-weekly-leave-config.js",() => { fixTopbarTitle231(); injectBaseSlotConfig231(); });
       mo.observe(target, { childList:true, subtree:false });
     }
     fixTopbarTitle231();
@@ -2454,7 +2454,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV231 = { getBaseSlotCount231, setBaseSlotCount231, loadBaseSlotCount231, saveBaseSlotCount231, weekSlotCount231, weeklyAvailableStaff231, expectedTemplatesForDate231 };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-02.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v231-main-slot-weekly-leave-config.js", error); }
@@ -4275,7 +4275,7 @@ try {
     window.renderPage.__v232Wrapped = true;
   }
   try {
-    const mo = new MutationObserver(() => injectButton232());
+    const mo = window.cnmiPerf.observe("patch-v232-default-slot-templates.js",() => injectButton232());
     mo.observe(document.body, { childList:true, subtree:true });
   } catch (_) {}
 
@@ -4618,7 +4618,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV233 = { isFullWeekLeave, fullWeekLeaveInfo, weeklyAvailableStaff, fullWeekLeaveCount };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-02.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v233-full-week-leave-no-position.js", error); }
@@ -5461,7 +5461,7 @@ try {
   }, true);
 
   window.v234OtAdminCh4HrCycle = { hrCycleRange, readyExportRows, outOfCyclePendingRows, buildHrExport, exportHrV234, dutyStatusInfo, ch4StatusInfo, anyOtStatus };
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-02.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v234-ot-admin-ch4-hr-cycle.js", error); }
@@ -5989,7 +5989,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV237 = { renderMonthPositionMatrixV237: renderV237, applyMonthPositionEditV237 };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-02.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v237-month-position-compact-week-swap.js", error); }
@@ -6488,7 +6488,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV238OtExport = { monthRange, hrCycleRange, monthlyApprovedRows, readyRows, outsideRows, buildHrExport, exportHrV238, renderClaimHistoryPageV238, resetExportRows };
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-02.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v238-ot-summary-hr-export-logic.js", error); }
@@ -7063,7 +7063,7 @@ try {
     }
   }, true);
 
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-02.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v241-ot-single-menu-month-export-fix.js", error); }
@@ -7312,7 +7312,7 @@ try {
   }, 180);
 
   window.cnmiV244PositionPermissions = { renderTabbedPositionManagement, setTab, currentTab, removeEligibilityNav };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-02.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v244-personal-position-permissions-tab.js", error); }

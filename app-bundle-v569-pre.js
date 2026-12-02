@@ -489,7 +489,7 @@ try {
   },true);
 
   window.__cnmiV315Preload={openCalendar,openTrade,showModalDom,toast,stateSafe};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-pre.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v315-interaction-preload.js", error); }
@@ -643,7 +643,7 @@ try {
     cacheSize:()=>cache.size,
     inflightSize:()=>inflight.size
   };
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-pre.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v316-egress-preload.js", error); }
@@ -687,7 +687,7 @@ try {
     catch(error){console.warn(`[${VERSION}] route load`,page,error);}
     if(ticket===serial&&appState()?.page===page) render();
   },true);
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-pre.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v316-navigation-preload.js", error); }

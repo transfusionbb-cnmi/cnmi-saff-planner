@@ -1,13 +1,13 @@
 /* CNMI Staff Planner PWA service worker — V591 OT rate override core persistence */
-const WORKER_VERSION = '704';
+const WORKER_VERSION = '709';
 const CACHE_PREFIX = 'cnmi-staff-planner-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v704`;
+const CACHE_NAME = `${CACHE_PREFIX}v709`;
 const EXTERNAL_CACHE_PREFIX = 'cnmi-external-deps-v';
 
 const CORE_SHELL = [
   './', './index.html', './site.webmanifest',
   './app-styles-v569.css?v=573', './active-overrides-v700.css?v=700',
-  './training-excel-v703.css?v=703', './training-excel-v703.js?v=704',
+  './training-excel-v703.css?v=703', './pages/positions/training-excel.js?v=709',
   './favicon-32x32.png?v=303'
 ];
 

@@ -154,5 +154,5 @@
     try{window.renderUsersPage=renderUsersPage=next;}catch(_){window.renderUsersPage=next;}
   }
   window.CNMI_V693_ADMIN_USERS={version:VERSION,ready:true};
-  console.info('[Staff Planner v693] Supabase admin users + email sync enabled');
+  window.cnmiPerf.bootLog("patch-v693-supabase-admin-email-sync.js",'[Staff Planner v693] Supabase admin users + email sync enabled');
 })();

@@ -84,7 +84,7 @@
     const root=document.getElementById('pageContent');if(!root)return;
     decorate();
     let scheduled=false;
-    const observer=new MutationObserver(()=>{
+    const observer=window.cnmiPerf.observe("patch-v694-repair-admin-auth-email.js",()=>{
       if(scheduled)return;scheduled=true;
       queueMicrotask(()=>{scheduled=false;decorate();});
     });

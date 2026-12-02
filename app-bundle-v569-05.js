@@ -153,7 +153,7 @@ try {
   `;
   document.head.appendChild(style);
 
-  const observer=new MutationObserver(queueEnhance);
+  const observer=window.cnmiPerf.observe("patch-v305-mobile-app-scroll-and-position-description.js",queueEnhance);
   observer.observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener('DOMContentLoaded',queueEnhance,{once:true});
   window.addEventListener('pageshow',queueEnhance);
@@ -164,7 +164,7 @@ try {
   queueEnhance();
 
   window.cnmiV305={enhance,buildMobileDescriptionCards,releaseStaleScrollLock};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v305-mobile-app-scroll-and-position-description.js", error); }
@@ -739,7 +739,7 @@ try {
   function installObserver(){
     const target=document.getElementById('pageContent') || document.body || document.documentElement;
     if(target && !target.__v323PopupDailyObserver){
-      const observer=new MutationObserver(queueEnhance);
+      const observer=window.cnmiPerf.observe("patch-v311-mobile-popup-daily-summary-fix.js",queueEnhance);
       observer.observe(target,{childList:true,subtree:true});
       target.__v323PopupDailyObserver=observer;
     }
@@ -750,7 +750,7 @@ try {
   window.addEventListener('pageshow',queueEnhance);
 
   window.cnmiV311={enhance,openCalendar,openTrade,openPosition,repairDailySummary,keepDailyDutyText,removeObsoleteCh4,findPositionByCode,dateFromPositionButton};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v311-mobile-popup-daily-summary-fix.js", error); }
@@ -942,7 +942,7 @@ try {
   async function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     try {
-      const workerUrl = new URL('sw.js?v=704', scriptBaseUrl);
+      const workerUrl = new URL('sw.js?v=709', scriptBaseUrl);
       const registration = await navigator.serviceWorker.register(workerUrl.href, {
         scope: scriptBaseUrl.pathname,
         updateViaCache: 'none'
@@ -988,7 +988,7 @@ try {
   document.addEventListener('DOMContentLoaded', () => {
     ensureInstallUI();
     registerServiceWorker();
-    const observer = new MutationObserver(() => ensureInstallUI());
+    const observer = window.cnmiPerf.observe("pwa-install-v556.js",() => ensureInstallUI());
     observer.observe(document.body, { childList: true, subtree: true });
   });
 })();
@@ -1916,7 +1916,7 @@ try {
   `;
   document.head.appendChild(style);
 
-  const observer=new MutationObserver(queueEnhance);
+  const observer=window.cnmiPerf.observe("patch-v313-app-count-filter-pwa-trade-fix.js",queueEnhance);
   observer.observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener('DOMContentLoaded',queueEnhance,{once:true});
   window.addEventListener('pageshow',queueEnhance);
@@ -1937,7 +1937,7 @@ try {
     cleanLeaveUi,
     resolveTradeAssignmentForPill
   };
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v313-app-count-filter-pwa-trade-fix.js", error); }
@@ -2336,7 +2336,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV314={openEditOt,runCh4Action,saveAdminExtraOt,upsertCh4};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v314-admin-ot-calendar-ch4-fix.js", error); }
@@ -2777,7 +2777,7 @@ try {
     cacheKeys(){return [...memory.keys()];},
     legacyLoad
   };
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v550-route-loader-trade-stability.js", error); }
@@ -3680,7 +3680,7 @@ try {
   },true);
 
   window.cnmiV318={version:VERSION,exportHr:exportV318,loadHistory,queryCarryIn,queryCarryInSummary,getLockedDates:(month)=>hrDatePlan(month).dates,setLockedDates:(month,dates)=>saveHrDatePlan(month,{dates,mode:'all',quota:1}),getDatePlan:hrDatePlan,setDatePlan:saveHrDatePlan,previewDatePlan:previewHrDatePlanV664,clearHistoryCache(){historyCache.clear();},clearCarryCache(){carryCache.clear();summaryCarryCache.clear();},_test:{encodeCarryMarker,parseCarryMarker,applyCarryIn,selectedHistoryMonth,allocate,hrDatePlan,saveHrDatePlan,cleanPlanDates,queryCarryInForHrExport}};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v318-hr-carry-year-month-filter.js", error); }
@@ -3967,7 +3967,7 @@ try {
       const root = document.getElementById('pageContent');
       if (!root || root.dataset.v321Observer === '1') return;
       root.dataset.v321Observer = '1';
-      const observer = new MutationObserver(() => patchRoot(root));
+      const observer = window.cnmiPerf.observe("patch-v321-daily-role-options.js",() => patchRoot(root));
       observer.observe(root, { childList:true, subtree:true });
       patchRoot(root);
     };
@@ -4337,7 +4337,7 @@ try {
     injectStyle();
     const root=document.getElementById('pageContent');
     if(root&&!root.__v322Observer){
-      const observer=new MutationObserver(queueEnhance);
+      const observer=window.cnmiPerf.observe("patch-v322-daily-baseline-compare.js",queueEnhance);
       observer.observe(root,{childList:true,subtree:true});
       root.__v322Observer=observer;
     }
@@ -4347,7 +4347,7 @@ try {
   else install();
 
   window.cnmiV322={enhance,queueEnhance,staffName};
-  console.info(`${VERSION}: baseline comparison enabled without extra Supabase reads`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`${VERSION}: baseline comparison enabled without extra Supabase reads`);
 })();
 } catch (error) { console.error("[v569] patch-v322-daily-baseline-compare.js", error); }
 ;
@@ -4569,7 +4569,7 @@ try {
     injectStyle();
     const root=document.getElementById('pageContent')||document.body;
     if(root&&!root.__v323JobObserver){
-      const observer=new MutationObserver(queueEnhance);
+      const observer=window.cnmiPerf.observe("patch-v323-popup-job-stability.js",queueEnhance);
       observer.observe(root,{childList:true,subtree:true});
       root.__v323JobObserver=observer;
     }
@@ -4585,7 +4585,7 @@ try {
   else install();
 
   window.cnmiV323={ensureDailyJobDescriptions,calendarPopup,positionPopup,tradePopup};
-  console.info(`[${VERSION}] loaded; DOM-only, no extra Supabase traffic`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded; DOM-only, no extra Supabase traffic`);
 })();
 
 } catch (error) { console.error("[v569] patch-v323-popup-job-stability.js", error); }
@@ -5047,7 +5047,7 @@ try {
     loadMonth,
     publicUrl
   };
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v326-donor-helper-unit-dropdown.js", error); }
@@ -5513,7 +5513,7 @@ try {
     if(lastOpeningStateV684!==key){const previous=lastOpeningStateV684;lastOpeningStateV684=key;if(previous)rerender();}
   },15000);
   window.cnmiDonorHelperV327={version:VERSION,loadMonth,publicUrl};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v327-donor-helper-internal-booking.js", error); }
@@ -5712,7 +5712,7 @@ try {
 
   function install(){
     const root=document.getElementById('pageContent')||document.body;
-    if(root&&!root.__v331Observer){const ob=new MutationObserver(queueEnhance);ob.observe(root,{childList:true,subtree:true});root.__v331Observer=ob;}
+    if(root&&!root.__v331Observer){const ob=window.cnmiPerf.observe("patch-v331-ch4-daily-detail-staff-order.js",queueEnhance);ob.observe(root,{childList:true,subtree:true});root.__v331Observer=ob;}
     queueEnhance();
   }
   const style=document.createElement('style');style.id='v331-style';style.textContent=`
@@ -5725,7 +5725,7 @@ try {
   `;document.head.appendChild(style);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
   window.cnmiV331={orderedV331,coverModal,enhanceDailyCards};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v331-ch4-daily-detail-staff-order.js", error); }
@@ -6004,7 +6004,7 @@ try {
 
   window.isCurrentPhysicianV333 = isCurrentPhysician;
   window.physicianCancelOwnLeaveV333 = physicianCancelOwnLeave;
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v333-physician-direct-leave.js", error); }
@@ -6183,7 +6183,7 @@ try {
   assignGlobal('publishPositionsForDay',publishStable);
 
   window.cnmiV335={version:VERSION,runStableDailySave,pinDailyRoute};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v335-daily-position-save-route-lock.js", error); }
@@ -6487,7 +6487,7 @@ try {
     ensureHistory:ensureHistoryData,
     _test:{buildBalanceData,reconstructBaseline,monthsBetween,eligibleFrom,firstMonthByStaff,availableHistory,history}
   };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v336-continuous-balance-staff-color.js", error); }
@@ -6666,7 +6666,7 @@ try {
   function install(){
     const root=document.getElementById('pageContent');
     if(root&&!root.__v337Observer){
-      const observer=new MutationObserver(queueEnhance);
+      const observer=window.cnmiPerf.observe("patch-v337-daily-position-single-save-publish.js",queueEnhance);
       observer.observe(root,{childList:true,subtree:true});
       root.__v337Observer=observer;
     }
@@ -6676,7 +6676,7 @@ try {
   else install();
 
   window.cnmiV337={version:VERSION,enhance,synchronizeDailySelections};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v337-daily-position-single-save-publish.js", error); }
@@ -6872,7 +6872,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV338PartialTradeBalance={version:VERSION,_test:{effectiveCurrentStats,currentDaysOff,soldHours,isWholeTrade,correctedData}};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v338-partial-trade-current-balance-fix.js", error); }
@@ -6965,7 +6965,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV339ThaiBalance={version:VERSION,_test:{adminTable,staffTable,correctedData}};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v339-thai-balance-label-holiday-carry.js", error); }
@@ -7093,7 +7093,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV340BaselineColumns={version:VERSION,_test:{correctedData,baselineRowsForMonth,adminTable,staffTable}};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v340-baseline-duty-holiday-columns.js", error); }
@@ -7205,7 +7205,7 @@ try {
   style.textContent='.v346-carry-in,.v346-available,.v346-claimed{white-space:nowrap}.v346-carry-in{background:#fff8e8}.v346-available{background:#eef8ff}.v346-claimed{background:#effbf4}.v346-carry-in small{display:block;margin-top:2px;color:#8a5a00;font-size:11px;font-weight:500}.v346-carry-in-head{background:#fff3d6!important}.v346-available-head{background:#e5f5ff!important}.v346-claimed-head{background:#e7f8ee!important}';
   document.head.appendChild(style);
   window.cnmiV346={version:VERSION,hydrate};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v346-ot-carry-in-summary.js", error); }
@@ -7529,7 +7529,7 @@ try {
 
   const pageContent = document.getElementById('pageContent');
   if (pageContent && typeof MutationObserver === 'function') {
-    const observer = new MutationObserver(mutations => {
+    const observer = window.cnmiPerf.observe("patch-v347-ot-claim-details-money.js",mutations => {
       if (mutations.some(m => m.target?.closest?.('.v241-ot-summary-table') || Array.from(m.addedNodes || []).some(n => n.nodeType === 1 && (n.matches?.('.v241-ot-summary-table, .v346-claimed') || n.querySelector?.('.v241-ot-summary-table, .v346-claimed'))))) queueMoneyRefresh();
     });
     observer.observe(pageContent, { childList:true, subtree:true, characterData:true });
@@ -7540,7 +7540,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV347 = { version:VERSION, approvedDetails, summaryHtml, updateClaimedMoney, showAdminDetail, claimedMoneyBreakdown, rateSegmentsForRow };
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-05.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v347-ot-claim-details-money.js", error); }

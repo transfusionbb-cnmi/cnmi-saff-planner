@@ -14,7 +14,7 @@
   }
   function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;compact();});}
   function init(){const host=document.getElementById('pageContent');if(!host)return;
-    new MutationObserver(schedule).observe(host,{childList:true});schedule();
+    window.cnmiPerf.observe("ui-compact-v701.js",schedule).observe(host,{childList:true});schedule();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

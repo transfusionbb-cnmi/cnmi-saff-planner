@@ -37,5 +37,5 @@
     return eligibleOn(person,`${m}-${String(last).padStart(2,'0')}`);
   }
   window.cnmiV697=Object.freeze({version:'v697',eligibleOn,eligibleInMonth,dateKey});
-  console.info('CNMI v697 effective daytime position date loaded');
+  window.cnmiPerf.bootLog("patch-v697-effective-daily-position-start.js",'CNMI v697 effective daytime position date loaded');
 })();

@@ -239,7 +239,7 @@ try {
     .v430-late-summary{display:inline-flex;margin-left:8px;padding:3px 8px;border-radius:999px;background:#fff4e6;color:#b45309;font-size:11px;font-weight:850}.v430-late-today-item{border-color:#fed7aa;background:#fffaf5}
     @media(max-width:820px){.v430-late-leave-badge{font-size:9px;padding:2px 6px}.v430-late-summary{display:block;width:max-content;margin:5px 0 0;font-size:10px}}
   `;document.head.appendChild(style);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v430-late-leave-after-roster.js", error); }
@@ -426,7 +426,7 @@ try {
     .v431-rank-help{margin:-3px 0 9px;color:#6b7f93;font-size:11px;font-weight:700}.v431-calendar-rank{display:inline-flex;padding:2px 7px;border-radius:999px;background:#eff6ff;color:#1d5e9c;font-weight:850;font-size:11px}
     @media(max-width:820px){.v431-leave-rank-cell{font-size:10px}.v431-leave-rank-badge{font-size:9px;padding:2px 6px}.v431-rank-help{font-size:10px}}
   `;document.head.appendChild(style);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v431-leave-sequence.js", error); }
@@ -637,7 +637,7 @@ try {
     .schedule-export-clone .v432-roster-legend{margin:4px 2px 0!important;font-size:9px!important;gap:3px 10px!important;line-height:1.1!important}
   `;document.head.appendChild(style);
 
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v432-compact-roster-leave-and-calendar-order.js", error); }
@@ -787,7 +787,7 @@ try {
     }
   `;
   document.head.appendChild(style);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v433-dashboard-manpower-after-leave.js", error); }
@@ -986,7 +986,7 @@ try {
     }
   `;
   document.head.appendChild(style);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v434-dashboard-daytime-positions.js", error); }
@@ -1204,7 +1204,7 @@ try {
 
   const root=document.getElementById('pageContent')||document.body;
   if(root&&!root.__v435DashboardPositionObserver){
-    const observer=new MutationObserver(queue);
+    const observer=window.cnmiPerf.observe("patch-v435-dashboard-position-description-popup.js",queue);
     observer.observe(root,{childList:true,subtree:true});
     root.__v435DashboardPositionObserver=observer;
   }
@@ -1292,7 +1292,7 @@ try {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queue,{once:true});else queue();
   window.addEventListener('pageshow',queue);
   window.cnmiV435={version:VERSION,decorateDashboard,metadataFor,splitMainDuties,showSummary,showFull};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v435-dashboard-position-description-popup.js", error); }
@@ -1542,7 +1542,7 @@ try {
   `;
   document.head.appendChild(style);
 
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v436-no-duty-sequence.js", error); }
@@ -1746,7 +1746,7 @@ try {
   `;document.head.appendChild(style);
 
   window.cnmiHrSummaryV437={periodLabel,pendingRows,pendingStatus,lineText};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v437-hr-leave-period-pending-summary.js", error); }
@@ -1936,7 +1936,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiNoDutyFullDayV438={isNoDuty,noDutyRank,circled,syncNoDutyPeriod};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v438-no-duty-full-day-roster-sequence.js", error); }
@@ -2168,7 +2168,7 @@ try {
     }
   `;
   document.head.appendChild(style);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v440-dashboard-holiday-manpower-helper-count.js", error); }
@@ -2296,7 +2296,7 @@ try {
 
   window.cnmiV441Ch4Transfer={transferCh4Assignment,reconcileExisting,staffName};
   window.setTimeout(()=>{void reconcileExisting();},700);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v441-ch4-transfer-to-cover.js", error); }
@@ -2517,7 +2517,7 @@ try {
     }catch(err){console.warn('[V442] initial repair failed',err);}
   },delay));
 
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v442-ch4-transfer-authoritative-fix.js", error); }
@@ -2753,7 +2753,7 @@ try {
     }
   `;
   document.head.appendChild(style);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v443-dashboard-date-navigation.js", error); }
@@ -2999,7 +2999,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiDashboardPositionLoaderV444={loadSelected,selectedDate,loadByDate};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v444-dashboard-authoritative-position-date-loader.js", error); }
@@ -3276,7 +3276,7 @@ try {
   `;document.head.appendChild(style);
 
   window.cnmiDashboardSelectedDateV445={loadSelected,loads,selectedDate,leaveFor,decoratePositionCard};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v445-dashboard-selected-date-complete-sync.js", error); }
@@ -3476,7 +3476,7 @@ try {
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixCurrentDom,{once:true});else queueMicrotask(fixCurrentDom);
   window.addEventListener('pageshow',fixCurrentDom);
   window.cnmiDashboardPositionLeaveV446={version:VERSION,fixPositionCard,rowKey,itemKey,leaveFor};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v446-dashboard-position-leave-binding-fix.js", error); }
@@ -3708,7 +3708,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiLeaveSequenceDetailV447={showLeaveRankDetail,submittedDateTime,selectedDashboardDate};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v447-leave-sequence-detail-popup.js", error); }
@@ -3876,7 +3876,7 @@ try {
   `;document.head.appendChild(style);
 
   window.cnmiDashboardPositionCleanV448={version:VERSION,cleanCard,leaveFor,rowKey,itemKey};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v448-dashboard-position-clean-ui-leave-border.js", error); }
@@ -4017,7 +4017,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiDashboardLateLeaveBorderV449={version:VERSION,applyRule,isLate};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v449-dashboard-late-leave-border-only.js", error); }
@@ -4099,7 +4099,7 @@ try {
   function install(){
     const root=document.getElementById('pageContent')||document.body;
     if(root&&!root.__v450BaselineOnlyObserver){
-      const observer=new MutationObserver(queue);
+      const observer=window.cnmiPerf.observe("patch-v450-daily-position-baseline-only.js",queue);
       observer.observe(root,{childList:true,subtree:true});
       root.__v450BaselineOnlyObserver=observer;
     }
@@ -4147,7 +4147,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV450={version:VERSION,lockPage,queue};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v450-daily-position-baseline-only.js", error); }
@@ -4243,7 +4243,7 @@ try {
   `;
   document.head.appendChild(style);
 
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v451-calendar-activity-linebreak-no-duty-submitdate.js", error); }
@@ -4507,7 +4507,7 @@ try {
   // Warm cache after login/state bootstrap; harmless if table has not been created yet.
   setTimeout(()=>{if(client())ensureLoaded();},800);
   window.cnmiPhysicianConsultV452={version:VERSION,cache,ensureLoaded,baseForDate,dashboardCard,renderAdminPage};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v452-physician-consult-schedule.js", error); }
@@ -4758,7 +4758,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiHrStatusV453={version:VERSION,hrMeta,hrRow,fixLeaveHistory,decorateDashboard};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v453-hr-status-and-late-leave-record-binding.js", error); }
@@ -4966,7 +4966,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiHrStatusV454={version:VERSION,loadPublicHrStatus,hrMeta,hrRow,decorateDashboardForStaff};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-07.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v454-hr-status-visible-to-all.js", error); }

@@ -243,7 +243,7 @@ try {
     } catch (_) {}
   }, 260);
 
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v245-personal-permission-slot-filter.js", error); }
@@ -511,7 +511,7 @@ try {
   `;
   document.head.appendChild(style);
 
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v246-mobile-position-menu-fix.js", error); }
@@ -919,7 +919,7 @@ try {
   setTimeout(() => { patchConfigApis(); try { const st = appState(); if (st?.page === 'positionManagement' && window.cnmiV244PositionPermissions?.currentTab?.() === 'permissions') renderPermissionsStable(); } catch (_) {} }, 120);
   setTimeout(patchConfigApis, 650);
 
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v247-outing-permission-key-and-render-fix.js", error); }
@@ -1139,7 +1139,7 @@ try {
 
   normalizeStateEligibility();
   setTimeout(normalizeStateEligibility, 400);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v248-personal-permission-persist-fix.js", error); }
@@ -1327,7 +1327,7 @@ try {
       return out;
     };
   }
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v249-mobile-position-compare-compact.js", error); }
@@ -1744,7 +1744,7 @@ try {
   }, ms));
 
   window.cnmiV252 = { canonicalizeRuntimeSlotSets, normalizeLegacyRows, normalizeStateMonthRows, familyBase };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v252-month-position-slot-identity-fix.js", error); }
@@ -1911,7 +1911,7 @@ try {
 
   document.addEventListener('DOMContentLoaded', function(){ setTimeout(applyHolidayForm253, 0); });
   window.saveHolidayV253 = saveHoliday253;
-  console.info(`[${VERSION_V253}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`[${VERSION_V253}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v253-admin-holiday-unrestricted.js", error); }
@@ -2131,7 +2131,7 @@ try {
   `;
   document.head.appendChild(style);
 
-  console.info(`[${VERSION_V254}] admin leave status filter and pending-first sorting loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`[${VERSION_V254}] admin leave status filter and pending-first sorting loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v254-leave-status-filter-admin-first.js", error); }
@@ -2469,7 +2469,7 @@ try {
     resetPermissionCaches,
     optimizedInV257:true
   };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v255-personal-permission-enforce-plan.js", error); }
@@ -2629,7 +2629,7 @@ try {
   });
 
   window.loadSelectedMonthDataV256 = loadSelectedMonthData256;
-  console.info(`[${VERSION_V256}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`[${VERSION_V256}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v256-selected-month-data-loader.js", error); }
@@ -3098,7 +3098,7 @@ try {
     enableAllForSelectedStaff,
     sessionValues
   };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v258-personal-permission-isolation-fix.js", error); }
@@ -3472,7 +3472,7 @@ try {
     cachePermissions,
     restoreMissingPermissionsFromCache
   };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v259-position-count-daily-month-sync-permission-guard.js", error); }
@@ -4049,7 +4049,7 @@ try {
   } catch (_) {}
 
   try {
-    const observer = new MutationObserver(() => injectPositionSourceControls());
+    const observer = window.cnmiPerf.observe("patch-v260-supabase-position-source-of-truth.js",() => injectPositionSourceControls());
     observer.observe(document.body, { childList:true, subtree:true });
   } catch (_) {}
 
@@ -4088,7 +4088,7 @@ try {
     applySlotConfig,
     injectPositionSourceControls
   };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v260-supabase-position-source-of-truth.js", error); }
@@ -4416,7 +4416,7 @@ try {
     replaceDateInState
   };
 
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v261-daily-position-authoritative-sync.js", error); }
@@ -4625,7 +4625,7 @@ try {
     try { console.info('V262 Auto Assign unfilled diagnostics', diagnostics); } catch (_) {}
   };
 
-  console.info('V262 Auto Assign consecutive rule clarity loaded');
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",'V262 Auto Assign consecutive rule clarity loaded');
 })();
 
 } catch (error) { console.error("[v569] patch-v262-auto-assign-consecutive-rule-clarity.js", error); }
@@ -5542,7 +5542,7 @@ try {
   }
 
   try {
-    const observer = new MutationObserver(() => cleanDescriptions());
+    const observer = window.cnmiPerf.observe("patch-v265-stability-rule-corrections.js",() => cleanDescriptions());
     observer.observe(document.body, { childList:true, subtree:true });
   } catch (_) {}
 
@@ -5582,7 +5582,7 @@ try {
     hasAdjacentDutyV265,
     cleanDescriptions
   };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v265-stability-rule-corrections.js", error); }
@@ -6043,7 +6043,7 @@ try {
     if (!coverage.ok) console.error(`${VERSION}: missing night-roster duty coverage`, coverage.missing);
     else console.info(`${VERSION}: night-roster coverage verified`, coverage.required);
   } catch (_) {}
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v266-context-aware-auto-assign.js", error); }
@@ -6771,7 +6771,7 @@ try {
   document.head.appendChild(style);
 
   try {
-    const observer = new MutationObserver(() => {
+    const observer = window.cnmiPerf.observe("patch-v270-trainee-semi-manual-roster.js",() => {
       decoratePositionManagement();
       decorateRosterSuggestions();
     });
@@ -6790,7 +6790,7 @@ try {
     clearSuggestions,
     syncTraineePairsForDate
   };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v270-trainee-semi-manual-roster.js", error); }
@@ -7917,7 +7917,7 @@ try {
   document.head.appendChild(style);
 
   try {
-    const observer = new MutationObserver(() => {
+    const observer = window.cnmiPerf.observe("patch-v271-semi-manual-assistant-hardening.js",() => {
       decoratePermissionAutosave();
       decorateTrainingManagement();
     });
@@ -7943,7 +7943,7 @@ try {
     persistPermissionRow,
     writeOverrideAudit
   };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v271-semi-manual-assistant-hardening.js", error); }
@@ -8537,12 +8537,12 @@ try {
   document.head.appendChild(style);
 
   try {
-    const observer = new MutationObserver(() => decorateHistoryTab());
+    const observer = window.cnmiPerf.observe("patch-v272-weekly-inline-training.js",() => decorateHistoryTab());
     observer.observe(document.body,{childList:true,subtree:true});
   } catch (_) {}
 
   window.cnmiV272 = { weekBounds,monthWeeks,replaceRange,assignmentForDate,isTrainingPersonOnDate,operationalRows,decorateMatrixHtml };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-03.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v272-weekly-inline-training.js", error); }

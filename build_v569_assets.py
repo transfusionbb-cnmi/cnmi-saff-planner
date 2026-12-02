@@ -9,6 +9,8 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+if (HERE / 'runtime-manifest-v709.json').exists():
+    raise SystemExit('v709: historical v569 builder disabled to prevent overwriting active fixes; see runtime-manifest-v709.json')
 manifest = json.loads((HERE / 'asset-manifest-v569.json').read_text())
 
 

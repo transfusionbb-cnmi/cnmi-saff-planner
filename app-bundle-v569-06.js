@@ -487,7 +487,7 @@ try {
     if(adminLink&&admin())lastAdminStaffId=String(adminLink.getAttribute('data-v347-show-staff')||'');
   },true);
 
-  const observer=new MutationObserver(mutations=>{
+  const observer=window.cnmiPerf.observe("patch-v348-ot-trade-rate-tabs-popup.js",mutations=>{
     if(arranging)return;
     if(mutations.some(m=>Array.from(m.addedNodes||[]).some(n=>n.nodeType===1&&(n.matches?.('.v347-my-claim-card,.v347-admin-detail')||n.querySelector?.('.v347-my-claim-card,.v347-admin-detail'))))){
       setTimeout(()=>{
@@ -520,7 +520,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV348={version:VERSION,breakdown,tradeForOtRow,tradeClaimInfo,helperSignupForOtRow,helperSignupForStaffDate,helperClaimInfo,ensureTrades,ensureHelpers,detailRows,arrangeStaff};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v348-ot-trade-rate-tabs-popup.js", error); }
@@ -1400,7 +1400,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV369 = { version:VERSION, setMonthState, hydrateAdminDetail };
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v369-ot-menu-inventory-app-launch.js", error); }
@@ -1499,7 +1499,7 @@ try {
   document.addEventListener('DOMContentLoaded', run, { once:true });
   document.addEventListener('click', function(){ setTimeout(run, 0); }, true);
   document.addEventListener('change', function(){ setTimeout(run, 0); }, true);
-  const observer = new MutationObserver(() => {
+  const observer = window.cnmiPerf.observe("patch-v370-ot-mobile-fit.js",() => {
     if (document.querySelector('.v369-ot-page')) healOtOverflow();
   });
   observer.observe(document.documentElement, { childList:true, subtree:true });
@@ -1907,7 +1907,7 @@ try {
     wrapPositionFunctions();makeAdminOnlyDaily();
     const root=document.getElementById('pageContent')||document.body;
     if(root&&!root.__v372CorrectedObserver){
-      const observer=new MutationObserver(queue);observer.observe(root,{childList:true,subtree:true});root.__v372CorrectedObserver=observer;
+      const observer=window.cnmiPerf.observe("patch-v372-position-admin-authoritative-mobile-jump.js",queue);observer.observe(root,{childList:true,subtree:true});root.__v372CorrectedObserver=observer;
     }
     queue();
   };
@@ -1915,7 +1915,7 @@ try {
   window.addEventListener('pageshow',queue);
 
   window.cnmiV372={version:VERSION,enrich,fallback,fillAdminDefaults,enhance,jumpToDescription};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v372-position-admin-authoritative-mobile-jump.js", error); }
@@ -2062,12 +2062,12 @@ try {
   document.addEventListener('DOMContentLoaded',queue,{once:true});
   document.addEventListener('click',()=>setTimeout(queue,0),true);
   document.addEventListener('change',()=>setTimeout(queue,0),true);
-  const observer=new MutationObserver(queue);
+  const observer=window.cnmiPerf.observe("patch-v373-position-stat-colors-compact-offdays.js",queue);
   observer.observe(document.documentElement,{childList:true,subtree:true});
   queue();
 
   window.cnmiV373={version:VERSION,enhance,colorGroup};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v373-position-stat-colors-compact-offdays.js", error); }
@@ -2270,7 +2270,7 @@ try {
   const install=()=>{
     const root=document.getElementById('pageContent')||document.body;
     if(root&&!root.__v374Observer){
-      const observer=new MutationObserver(queue);
+      const observer=window.cnmiPerf.observe("patch-v374-outing-column-and-position-display-restore.js",queue);
       observer.observe(root,{childList:true,subtree:true});
       root.__v374Observer=observer;
     }
@@ -2281,7 +2281,7 @@ try {
   document.addEventListener('click',()=>setTimeout(queue,0),true);
 
   window.cnmiV374={version:VERSION,enhance,markOutingColumns,restoreSavedDropdowns};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v374-outing-column-and-position-display-restore.js", error); }
@@ -2481,7 +2481,7 @@ try {
     @media(max-width:760px){.v377-duty-grid{grid-template-columns:1fr}.v377-duty-card{padding:14px}.v377-duty-head{display:grid}.v377-time{max-width:none;text-align:left}.v377-status-row{align-items:flex-start;flex-direction:column}.v377-actions{display:grid;grid-template-columns:1fr}.v377-actions button{width:100%}}
   `;
   document.head.appendChild(style);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v377-staff-duty-tracking-and-menu-number-fix.js", error); }
@@ -2708,7 +2708,7 @@ try {
   const install=()=>{
     const root=document.getElementById('pageContent')||document.body;
     if(root&&!root.__v378DailyPositionObserver){
-      const observer=new MutationObserver(queue);
+      const observer=window.cnmiPerf.observe("patch-v378-daily-position-details-staff-color-clean.js",queue);
       observer.observe(root,{childList:true,subtree:true});
       root.__v378DailyPositionObserver=observer;
     }
@@ -2719,7 +2719,7 @@ try {
   document.addEventListener('change',event=>{if(event.target?.closest?.('#positionDateInput,select[data-position-row]'))setTimeout(queue,0);},true);
 
   window.cnmiV378={version:VERSION,enhance,detailOf,removeExtraSlotMarker};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v378-daily-position-details-staff-color-clean.js", error); }
@@ -2985,7 +2985,7 @@ try {
   function install(){
     const root=document.getElementById('pageContent')||document.body;
     if(root&&!root.__v379MonthSlotObserverR2){
-      const observer=new MutationObserver(()=>queue(0));
+      const observer=window.cnmiPerf.observe("patch-v379-daily-position-configured-order.js",()=>queue(0));
       observer.observe(root,{childList:true,subtree:true});
       root.__v379MonthSlotObserverR2=observer;
     }
@@ -3009,7 +3009,7 @@ try {
     syncBeforeRender,
     reorderDaily
   };
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v379-daily-position-configured-order.js", error); }
@@ -3207,7 +3207,7 @@ try {
   document.addEventListener('DOMContentLoaded',queueCompact,{once:true});
   const target=document.getElementById('pageContent')||document.body;
   if(target&&typeof MutationObserver==='function'){
-    new MutationObserver(queueCompact).observe(target,{childList:true,subtree:true});
+    window.cnmiPerf.observe("patch-v380-compact-ot-detail-text.js",queueCompact).observe(target,{childList:true,subtree:true});
   }
   [0,120,500,1200].forEach(ms=>setTimeout(queueCompact,ms));
 
@@ -3233,7 +3233,7 @@ try {
   `;
   document.head.appendChild(style);
   window.cnmiV380={version:VERSION,compactReason,compactRoot};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v380-compact-ot-detail-text.js", error); }
@@ -3426,7 +3426,7 @@ try {
   function install(){
     const root=document.getElementById('pageContent')||document.body;
     if(root&&!root.__v381SlotMetadataObserver){
-      const observer=new MutationObserver(()=>queue(0));
+      const observer=window.cnmiPerf.observe("patch-v381-daily-position-slot-metadata-source.js",()=>queue(0));
       observer.observe(root,{childList:true,subtree:true});
       root.__v381SlotMetadataObserver=observer;
     }
@@ -3444,7 +3444,7 @@ try {
   },true);
 
   window.cnmiV381={version:VERSION,apply,templateFor,metadataFor,rowsForDate};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v381-daily-position-slot-metadata-source.js", error); }
@@ -3554,7 +3554,7 @@ try {
   const install=()=>{
     const root=document.getElementById('pageContent')||document.body;
     if(root&&!root.__v388OutingColorObserver){
-      const observer=new MutationObserver(queue);
+      const observer=window.cnmiPerf.observe("patch-v388-outing-color-only.js",queue);
       observer.observe(root,{childList:true,subtree:true});
       root.__v388OutingColorObserver=observer;
     }
@@ -3565,7 +3565,7 @@ try {
   document.addEventListener('change',event=>{if(event.target?.closest?.('.v275-page'))setTimeout(queue,120);},true);
 
   window.cnmiV388={version:VERSION,enhance,markTable};
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v388-outing-color-only.js", error); }
@@ -4669,7 +4669,7 @@ try {
   const css = document.createElement('style');
   css.textContent = '.activity-filter-box{padding:10px 12px;margin:8px 0 14px;border:1px solid #dbe8f4;border-radius:14px;background:#f7fbff}.activity-filter-hint{font-size:.82rem;color:#62758b;margin-bottom:8px}.activity-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}.activity-filter-grid label{min-width:0}.activity-filter-search{grid-column:span 2}.activity-filter-actions{display:flex;gap:8px;flex-wrap:wrap}.activity-filter-actions button{min-height:38px}@media(max-width:760px){.activity-filter-grid{grid-template-columns:1fr}.activity-filter-search{grid-column:auto}.activity-filter-actions{grid-column:auto}}';
   document.head.appendChild(css);
-  console.info(`[${VERSION}] loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`[${VERSION}] loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v398-activity-server-filter.js", error); }
@@ -4789,7 +4789,7 @@ try {
     });
   }
 
-  const observer = new MutationObserver(mutations => {
+  const observer = window.cnmiPerf.observe("patch-v404-activity-clickable-links.js",mutations => {
     for (const mutation of mutations) {
       for (const node of mutation.addedNodes) {
         if (node.nodeType === Node.ELEMENT_NODE) {
@@ -5015,7 +5015,7 @@ try {
     }
   `;
   document.head.appendChild(style);
-  console.info('[V427] mobile calendar popup typography fix loaded');
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",'[V427] mobile calendar popup typography fix loaded');
 })();
 
 } catch (error) { console.error("[v569] patch-v427-mobile-calendar-popup-font-fix.js", error); }
@@ -5214,7 +5214,7 @@ try {
     .v429-status-list{display:grid;gap:8px}.v429-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;background:#f4f8fc}.v429-status-row>span:first-child{font-weight:800;color:#35536c}.v429-actions{display:flex;gap:8px;flex-wrap:wrap}.v429-actions button{flex:1 1 180px}
     @media(max-width:760px){.v429-duty-grid{grid-template-columns:1fr}.v429-duty-card{padding:14px}.v429-duty-head{display:grid}.v429-time{max-width:none;text-align:left}.v429-status-row{align-items:flex-start;flex-direction:column}.v429-actions{display:grid;grid-template-columns:1fr}.v429-actions button{width:100%}}
   `;document.head.appendChild(style);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-06.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v429-staff-tracking-hide-completed.js", error); }

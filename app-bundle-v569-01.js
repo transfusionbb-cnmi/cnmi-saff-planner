@@ -43,7 +43,7 @@ try {
     return 'MT';
   }
   window.cnmiPersonTypeV516={version:VERSION,isPhysician,isMedicalTechnologist,isClerk,group};
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v516-person-type-helper.js", error); }
@@ -2197,7 +2197,7 @@ try {
   `;
   document.head.appendChild(style);
 
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v204-duty-eligibility-state-fix.js", error); }
@@ -2565,7 +2565,7 @@ try {
     .v213-daily-position-table table tbody tr td{vertical-align:middle}
   `;
   document.head.appendChild(style);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v213-fast-scheduler-daily-position-dedup.js", error); }
@@ -2932,7 +2932,7 @@ try {
 
   // Run once on load in case the user is already on this page.
   setTimeout(() => { try { afterRenderFix(); } catch (_) {} }, 0);
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v214-position-management-crud-hard-fix.js", error); }
@@ -3312,7 +3312,7 @@ try {
   }, true);
 
   window.copyWeekPositionsV215 = copyWeekPositions;
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v215-weekly-position-copy.js", error); }
@@ -3552,7 +3552,7 @@ try {
 
   window.createBlankMonthPositionTableV216 = createBlankTable;
   window.buildBlankMonthPositionDraftV216 = buildBlankMonthPositionDraft;
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v216-month-position-blank-table.js", error); }
@@ -4327,7 +4327,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiTradeSegmentsV549 = window.cnmiTradeSegmentsV217 = { PARTS, partFromNote, partHours, coversWholeSlot, tradeSpecFromNote, assignmentWindow, effectiveEntriesForStaffDate, effectiveAssignmentsForStaffDate };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v549-trade-effective-roster.js", error); }
@@ -4797,7 +4797,7 @@ try {
   document.head.appendChild(style);
 
   window.cnmiV220OtRepair = { findMissingAttendanceOtRows, repairMissingAttendanceOt, insertMissingAttendanceOt };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v220-ot-approval-position-slots-final.js", error); }
@@ -5417,7 +5417,7 @@ try {
   // Initial application for current page.
   setTimeout(() => { try { applyEffectiveSlotSets(); injectSlotManager(); polishMonthPositionPage(); } catch (_) {} }, 50);
   window.cnmiV221DutyOt = { confirmDutyForDate, insertAttendanceOt, correctedOtRow, shiftWindowForStaffDate };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v221-duty-date-slot-edit-month-ui.js", error); }
@@ -5903,7 +5903,7 @@ try {
 
   setTimeout(() => { try { polishPositionManagement(); } catch (_) {} }, 50);
   window.cnmiV222 = { compactOtReasonTextV222, confirmCh4Self, confirmCh4Cover };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v222-clean-ot-ch4-month-position-ui.js", error); }
@@ -6250,7 +6250,7 @@ try {
 
   setTimeout(collapsePositionManagementToTemplate, 100);
   window.cnmiV223 = { buildAutoPlan, blankRowsForMonth, generateAuto, createBlank };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v223-month-plan-source-template-only.js", error); }
@@ -6999,7 +6999,7 @@ try {
   }, 120);
 
   window.cnmiV224 = { loadDbConfigs, currentConfigs, applyConfigsToRuntime, buildAutoPlan, generateAuto, createBlank, renderPositionManagementV224, saveAllToMasters };
-  console.info(`${VERSION} loaded`);
+  window.cnmiPerf.bootLog("app-bundle-v569-01.js",`${VERSION} loaded`);
 })();
 
 } catch (error) { console.error("[v569] patch-v224-slot-template-crud-month-plan-hard-fix.js", error); }
