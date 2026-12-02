@@ -1277,6 +1277,7 @@ async function v651PublishCurrentPlan(key){
     if (!S()?.trainingAssignmentsLoadedAtV271) window.cnmiV271?.loadTrainingAssignments?.({force:true}).then(()=>{ if (['positionMonth','positionMonthView'].includes(S()?.page)) rerender(snapshot('.v274-position-wrap')); });
   }
   function renderPositionMonthPageV274(){
+    if(window.__cnmiV704FinalPositionRendering)return '<div class="v704-position-shell"></div>';
     if (!isAdminSafe()) { try { return noPermission(); } catch (_) { return '<div class="card">ไม่มีสิทธิ์</div>'; } }
     const key=S()?.positionMonthKey || S()?.monthKey || new Date().toISOString().slice(0,7);
     schedulePositionLoads(key);
@@ -1284,6 +1285,7 @@ async function v651PublishCurrentPlan(key){
     return `<div class="v274-page"><div class="card"><div class="section-title"><div><h2>จัดตารางตำแหน่งกลางวัน รายเดือน</h2><p class="hint">รายชื่ออยู่คอลัมน์แรก เลือกตำแหน่งลงช่องได้เอง และเลือกพี่เลี้ยงของน้องใหม่/Intern ในช่องวันที่โดยตรง</p></div><span class="badge green">Manual</span></div><div class="toolbar"><label>เดือน <input type="month" id="positionMonthInput" value="${esc(key)}"></label><button type="button" class="ghost-btn" data-v274-refresh-position>รีเฟรชข้อมูลล่าสุด</button><button type="button" class="ghost-btn danger" data-clear-month-positions>ล้างการจัดตำแหน่งเดือนนี้ (ลบข้อมูล)</button></div></div>${positionMatrixHtml(key,rows,true)}${positionStatsHtml(key,rows)}</div>`;
   }
   function renderPositionMonthViewPageV274(){
+    if(window.__cnmiV704FinalPositionRendering)return '<div class="v704-position-shell"></div>';
     const key=S()?.positionMonthViewKey || S()?.monthKey || new Date().toISOString().slice(0,7);
     schedulePositionLoads(key);
     const rows=positionRows(key);
@@ -1784,7 +1786,8 @@ async function v651PublishCurrentPlan(key){
     catch (_) { return leaveText(row)==='ไม่รับเวร'; }
   }
   function leaveOn(staffId,date,{hideNoDuty=false}={}){
-    const row=(S()?.leaves||[]).find(item=>normId(item?.staff_id)===normId(staffId)&&leaveEffective(item)&&normDate(item?.start_date)<=normDate(date)&&normDate(item?.end_date||item?.start_date)>=normDate(date));
+    const id=normId(staffId),ctx=v704MatrixContext;let source=S()?.leaves||[];if(ctx){if(!ctx.leaves.has(id))ctx.leaves.set(id,source.filter(item=>normId(item?.staff_id)===id));source=ctx.leaves.get(id);}
+    const row=source.find(item=>normId(item?.staff_id)===id&&leaveEffective(item)&&normDate(item?.start_date)<=normDate(date)&&normDate(item?.end_date||item?.start_date)>=normDate(date));
     if (!row || (hideNoDuty&&isNoDuty(row))) return null;
     return row;
   }
@@ -1843,8 +1846,9 @@ async function v651PublishCurrentPlan(key){
     try { rows=window.cnmiV272?.operationalRows?.(rows)||rows; } catch(_){}
     return rows;
   }
-  function positionRow(rows,staffId,date){ return rows.find(r=>normId(r?.staff_id)===normId(staffId)&&normDate(r?.work_date)===normDate(date))||null; }
-  function positionOptions(selected){ return `<option value="">ว่าง</option>${positionMasters().map(m=>{const c=positionCode(m);return `<option value="${esc(c)}" ${String(selected||'')===c?'selected':''}>${esc(c)}</option>`;}).join('')}`; }
+  let v704MatrixContext=null;
+  function positionRow(rows,staffId,date){ if(v704MatrixContext?.rows===rows)return v704MatrixContext.index.get(normId(staffId)+'|'+normDate(date))||null;return rows.find(r=>normId(r?.staff_id)===normId(staffId)&&normDate(r?.work_date)===normDate(date))||null; }
+  function positionOptions(selected){const key=String(selected||''),ctx=v704MatrixContext;if(ctx?.options.has(key))return ctx.options.get(key);const html=`<option value="">ว่าง</option>${(ctx?(ctx.masters??=positionMasters()):positionMasters()).map(m=>{const c=positionCode(m);return `<option value="${esc(c)}" ${key===c?'selected':''}>${esc(c)}</option>`;}).join('')}`;if(ctx)ctx.options.set(key,html);return html; }
   function zoneBucket(row){
     const date=normDate(row?.work_date),code=String(row?.position_code||row?.code||'').trim().toUpperCase(),z=String(row?.zone||'').trim().toLowerCase();
     if(isOutingDateSafe(date)&&(z.includes('ออกหน่วย')||row?.is_outing===true))return'outing';
@@ -1859,7 +1863,7 @@ async function v651PublishCurrentPlan(key){
     const p=(async()=>{if(!DB())return[];const res=await DB().from('daily_positions').select('*').gte('work_date',b.start).lte('work_date',b.end).order('work_date');if(res.error){console.warn(VERSION,res.error);return[];}let rows=res.data||[];try{rows=window.cnmiV272?.operationalRows?.(rows)||rows;}catch(_){}fiscalCache.set(b.cacheKey,rows);return rows;})();
     fiscalLoading.set(b.cacheKey,p);try{return await p;}finally{fiscalLoading.delete(b.cacheKey);}
   }
-  function scheduleFiscal(key){const b=fiscalBounds(key);if(fiscalCache.has(b.cacheKey)||fiscalLoading.has(b.cacheKey))return;loadFiscal(key).then(()=>{if(['positionMonth','positionMonthView'].includes(S()?.page))rerender(snapshot('.v275-position-wrap'));});}
+  function scheduleFiscal(key){const b=fiscalBounds(key),id='fiscal|'+String(S()?.profile?.id||'')+'|'+b.cacheKey;if(!S()?.profile||fiscalCache.has(b.cacheKey)||fiscalLoading.has(b.cacheKey)||(v704LegacyDone.get(id)||0)>Date.now())return;v704LegacyDone.set(id,Date.now()+30000);loadFiscal(key).then(()=>{if(fiscalCache.has(b.cacheKey))v704QueuePositionRender(key);}).catch(e=>console.warn(VERSION,e));}
   function positionSummary(person,monthRows,yearRows){
     const own=monthRows.filter(r=>normId(r.staff_id)===normId(person.id));const year=yearRows.filter(r=>normId(r.staff_id)===normId(person.id));
     const out={total:own.length,bb:0,donor:0,outing:0,yearTotal:year.length,pos:{}};own.forEach(r=>{out[zoneBucket(r)]++;const c=String(r.position_code||'-');out.pos[c]=(out.pos[c]||0)+1;});
@@ -1924,9 +1928,23 @@ async function v651PublishCurrentPlan(key){
     return new Set(rows.filter(r=>normDate(r?.work_date)===normDate(date)&&r.staff_id&&r.position_code)
       .map(r=>normId(r.staff_id))).size;
   }
+  // v704: background loads are idempotent per session/month. Cached reads never trigger a render loop.
+  const v704SlotDone=new Map(),v704LegacyDone=new Map();
+  let v704RenderTimer=null;
+  function v704MonthActive(key){const st=S();return !!st?.profile&&((st.page==='positionMonth'&&(st.positionMonthKey||st.monthKey)===key)||(st.page==='positionMonthView'&&(st.positionMonthViewKey||st.monthKey)===key));}
+  function v704QueuePositionRender(key){
+    if(!v704MonthActive(key))return;
+    clearTimeout(v704RenderTimer);v704RenderTimer=setTimeout(()=>{if(v704MonthActive(key))rerender(snapshot('.v275-position-wrap'));},100);
+  }
   function ensureSlotLoad(key){
-    if(slotLoading.has(key)||!window.cnmiV273?.loadSlotSettings)return;
-    slotLoading.add(key);Promise.resolve(window.cnmiV273.loadSlotSettings(key)).then(()=>{if(['positionMonth','positionMonthView'].includes(S()?.page))rerender(snapshot('.v275-position-wrap'));}).catch(e=>console.warn(VERSION,e)).finally(()=>slotLoading.delete(key));
+    if(!S()?.profile||slotLoading.has(key)||!window.cnmiV273?.loadSlotSettings)return;
+    const id=String(S().profile.id||'')+'|'+key,prev=v704SlotDone.get(id);
+    if(prev===Infinity||prev>Date.now())return;
+    slotLoading.add(key);
+    Promise.resolve(window.cnmiV273.loadSlotSettings(key)).then(()=>{
+      if(S()?.manualSlotSettingsErrorV273){v704SlotDone.set(id,Date.now()+30000);return;}
+      v704SlotDone.set(id,Infinity);v704QueuePositionRender(key);
+    }).catch(e=>{v704SlotDone.set(id,Date.now()+30000);console.warn(VERSION,e);}).finally(()=>slotLoading.delete(key));
   }
   async function saveSlot(input){
     const date=normDate(input?.dataset?.date);if(!date||!DB())return;const raw=input.value,target=raw===''?null:Number(raw);input.dataset.state='saving';
@@ -1994,6 +2012,9 @@ async function v651PublishCurrentPlan(key){
     return `<td class="v275-position-day trainee ${bad?'bad':''}"><div class="v275-mentor-cell" data-v275-mentor-cell data-date="${esc(date)}" data-identity="${esc(item.identity)}" data-type="${esc(item.type)}" data-label="${esc(item.label)}" data-trainee-staff-id="${esc(item.staffId||'')}"><select data-v275-mentor-select>${mentorOptions(mentorId,item.staffId)}</select><span>${bad?'เปลี่ยนพี่เลี้ยง':(mcode||'')}</span><small data-v275-status></small></div></td>`;
   }
   function positionMatrix(key,rows,editable){
+    const prior=v704MatrixContext;v704MatrixContext={rows,index:new Map(),options:new Map(),masters:null,leaves:new Map()};
+    for(const r of rows){const k=normId(r?.staff_id)+'|'+normDate(r?.work_date);if(!v704MatrixContext.index.has(k))v704MatrixContext.index.set(k,r);}
+    try{
     const dates=monthDates(key),trainees=traineeRowsForMonth(key),plannedStaffIds=new Set(trainees.filter(t=>['v702','v703'].includes(t.source)&&t.staffId).map(t=>normId(t.staffId))),regular=normalPositionStaff(key).filter(p=>!plannedStaffIds.has(normId(p.id))),b=fiscalBounds(key),yearRows=fiscalCache.get(b.cacheKey)||(S()?.positions||[]).filter(r=>normDate(r?.work_date)>=b.start&&normDate(r?.work_date)<=b.end);
     const staffOrder=new Map(allActiveStaff().map((p,index)=>[normId(p.id),index]));
     const displayRows=[
@@ -2012,14 +2033,28 @@ async function v651PublishCurrentPlan(key){
       return `<tr class="v275-trainee-row"><th class="v275-sticky-name trainee-name"${style}><b>${esc(item.label)}</b><small>${esc(item.type==='intern'?'Intern':'น้องใหม่')}</small></th><td class="v275-sticky-summary">${['v702','v703'].includes(item.source)?(item.staffId?summaryHtml({id:item.staffId},rows,yearRows):'<small>ผู้ฝึก · ไม่นับ Slot</small>'):traineeSummary(item,key)}</td>${dates.map(d=>traineeCell(item,d,rows,editable)).join('')}</tr>`;
     }).join('');
     return `<div class="v275-position-wrap"><table class="v275-position-table"><thead><tr><th class="v275-sticky-name">เจ้าหน้าที่</th><th class="v275-sticky-summary">สรุปตำแหน่ง</th>${dates.map(dateHead).join('')}</tr></thead><tbody><tr class="v275-count-row"><th class="v275-sticky-name">จำนวนคน</th><td class="v275-sticky-summary"><b>คน/Slot</b><small>${editable?'กรอกเป้าหมายเอง':'จำนวนจริง/เป้าหมาย'}</small></td>${dates.map(d=>countCell(d,rows,editable)).join('')}</tr>${bodyHtml}</tbody></table></div>`;
+    }finally{v704MatrixContext=prior;}
   }
   function positionStatsForAdmin(key,rows){
     const b=fiscalBounds(key),yearRows=fiscalCache.get(b.cacheKey)||(S()?.positions||[]).filter(r=>normDate(r?.work_date)>=b.start&&normDate(r?.work_date)<=b.end),data=normalPositionStaff(key).map(p=>({p,...positionSummary(p,rows,yearRows)}));
     return `<div class="card v275-admin-position-stats"><div class="section-title"><div><h3>สถิติตำแหน่งสำหรับ Admin</h3><p class="hint">Staff จะดูสรุปจากคอลัมน์ที่ 2 จึงไม่แสดงตารางนี้ในหน้า Staff</p></div></div><div class="table-wrap"><table><thead><tr><th>เจ้าหน้าที่</th><th>เดือนนี้</th><th>BB</th><th>Donor</th><th>ออกหน่วย</th><th>ตำแหน่งที่ทำ</th><th>สะสมปีงบ</th></tr></thead><tbody>${data.map(r=>`<tr><td><b>${esc(staffName(r.p))}</b></td><td>${r.total}</td><td>${r.bb}</td><td>${r.donor}</td><td>${r.outing}</td><td>${esc(r.top||'-')}</td><td>${r.yearTotal}</td></tr>`).join('')}</tbody></table></div></div>`;
   }
   function schedulePositionLoads(key){
+    if(!S()?.profile)return;
     window.cnmiV703?.ensureMonth?.(key);
-    ensureSlotLoad(key);scheduleFiscal(key);if(!S()?.traineeDirectoryLoadedV273&&DB()){DB().from('manual_trainee_directory').select('*').order('created_at',{ascending:false}).then(res=>{if(!res.error&&S()){S().traineeDirectoryV273=res.data||[];S().traineeDirectoryLoadedV273=true;if(['positionMonth','positionMonthView'].includes(S()?.page))rerender(snapshot('.v275-position-wrap'));}});}if(!S()?.trainingAssignmentsLoadedAtV271)window.cnmiV271?.loadTrainingAssignments?.({force:true}).then(()=>{if(['positionMonth','positionMonthView'].includes(S()?.page))rerender(snapshot('.v275-position-wrap'));});}
+    ensureSlotLoad(key);scheduleFiscal(key);
+    const id=String(S().profile.id||'');
+    // V703 already reads the directory. Do not fetch the same directory in parallel.
+    if(!window.cnmiV703&&!S()?.traineeDirectoryLoadedV273&&DB()&&!(v704LegacyDone.get('dir|'+id)>Date.now())){
+      v704LegacyDone.set('dir|'+id,Date.now()+30000);
+      DB().from('manual_trainee_directory').select('*').order('created_at',{ascending:false}).then(res=>{if(!res.error&&S()?.profile?.id===id){S().traineeDirectoryV273=res.data||[];S().traineeDirectoryLoadedV273=true;v704QueuePositionRender(key);}});
+    }
+    // Preserve historical V271 mentorship; failed reads cannot repeatedly trigger renders.
+    if(!S()?.trainingAssignmentsLoadedAtV271&&window.cnmiV271?.loadTrainingAssignments&&!(v704LegacyDone.get('training|'+id)>Date.now())){
+      v704LegacyDone.set('training|'+id,Date.now()+30000);
+      window.cnmiV271.loadTrainingAssignments({force:false}).then(()=>{if(S()?.trainingAssignmentsLoadedAtV271)v704QueuePositionRender(key);}).catch(e=>console.warn(VERSION,e));
+    }
+  }
   function renderAdminPosition(){
     if(!isAdminSafe()){try{return noPermission();}catch(_){return'<div class="card">ไม่มีสิทธิ์</div>';}}
     const key=S()?.positionMonthKey||S()?.monthKey||new Date().toISOString().slice(0,7);schedulePositionLoads(key);const rows=positionRows(key);
@@ -2131,8 +2166,9 @@ async function v651PublishCurrentPlan(key){
   if(previousRender){
     const wrapped=function renderPageV275(){
       if(forcingRender)return previousRender.apply(this,arguments);
-      forcingRender=true;let ret;
-      try{ret=previousRender.apply(this,arguments);}catch(e){console.warn(`${VERSION}: previous render`,e);}finally{forcingRender=false;}
+      forcingRender=true;let ret;const previousFlag=window.__cnmiV704FinalPositionRendering;
+      window.__cnmiV704FinalPositionRendering=['positionMonth','positionMonthView'].includes(S()?.page);
+      try{ret=previousRender.apply(this,arguments);}catch(e){console.warn(`${VERSION}: previous render`,e);}finally{forcingRender=false;window.__cnmiV704FinalPositionRendering=previousFlag;}
       const html=targetHtml();if(html!=null){const root=document.getElementById('pageContent');if(root)root.innerHTML=html;}
       return ret;
     };
@@ -2207,7 +2243,7 @@ async function v651PublishCurrentPlan(key){
     if(e.target?.closest?.('[data-v275-save-roster]')){e.preventDefault();e.stopImmediatePropagation();updateRosterStatus('draft');return;}
     if(e.target?.closest?.('[data-v275-publish-roster]')){e.preventDefault();e.stopImmediatePropagation();updateRosterStatus('published');return;}
     const delHoliday=e.target?.closest?.('[data-v275-delete-holiday]');if(delHoliday){e.preventDefault();e.stopImmediatePropagation();deleteHoliday(delHoliday.dataset.v275DeleteHoliday);return;}
-    if(e.target?.closest?.('[data-v275-refresh-position]')){e.preventDefault();e.stopImmediatePropagation();Promise.allSettled([typeof loadAllData==='function'?loadAllData():null,window.cnmiV273?.loadSlotSettings?.(S()?.positionMonthKey||S()?.monthKey,true),window.cnmiV271?.loadTrainingAssignments?.({force:true}),loadFiscal(S()?.positionMonthKey||S()?.monthKey)]).then(()=>rerender(snapshot('.v275-position-wrap')));}
+    if(e.target?.closest?.('[data-v275-refresh-position]')){e.preventDefault();e.stopImmediatePropagation();Promise.allSettled([typeof loadAllData==='function'?loadAllData():null,window.cnmiV273?.loadSlotSettings?.(S()?.positionMonthKey||S()?.monthKey,true),window.cnmiV271?.loadTrainingAssignments?.({force:true}),window.cnmiV703?.load?.(S()?.positionMonthKey||S()?.monthKey,{force:true}),loadFiscal(S()?.positionMonthKey||S()?.monthKey)]).then(()=>rerender(snapshot('.v275-position-wrap')));}
   },true);
 
   const style=document.createElement('style');

@@ -1,13 +1,12 @@
 {
-  "version": "670",
-  "base_version": "669",
-  "title": "Reset monthly position cumulative statistics without deleting assignments",
+  "version": "704",
+  "base_version": "703",
+  "title": "Staff Planner v704 — Performance Hotfix",
   "changes": [
-    "Admin can begin position counting from the selected month for all displayed staff or an individual.",
-    "Past daily position assignments are retained; month statistics are unchanged, only as-of-month cumulative numbers restart at saved reset date.",
-    "Changes require confirmation and a reason, are secured by an admin-only RPC, and are recorded in audit.",
-    "Historic months still display correct as-of-month counts; roster, overtime and slot configurations remain unchanged."
+    "ลดการโหลด Slot และทะเบียนผู้ฝึกซ้ำในตารางตำแหน่งกลางวัน",
+    "ลดการวาดตารางรุ่นเก่าที่ซ้ำกับตารางปัจจุบัน และแก้เลขเวอร์ชันที่แสดงไม่ตรง",
+    "ไม่มีการเปลี่ยนโครงสร้างฐานข้อมูลในรุ่นนี้"
   ],
-  "requires_new_sql": true,
-  "notes": "Install SQL v670 in Supabase after backup before using reset. Use UPDATE ONLY only over v669; do not run reset until a staging test."
+  "requires_new_sql": false,
+  "notes": "Deploy over the supplied v703 snapshot. No new SQL. Existing database prerequisites from earlier releases still apply."
 }

@@ -3757,8 +3757,8 @@ try {
     if(!chip){
       chip=document.createElement('div');chip.className='v520-version-chip v542-version-chip';foot.prepend(chip);
     }
-    if(chip.textContent!=='v568')chip.textContent='v568';
-    if(chip.title!=='RACE uses completed trade state that remains stable across async route refreshes (V550)')chip.title='RACE uses completed trade state that remains stable across async route refreshes (V550)';
+    if(chip.textContent!=='v704')chip.textContent='v704';
+    if(chip.title!=='Staff Planner v704 · Performance Hotfix')chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix');
     chip.classList.add('v542-version-chip');
   }
 
@@ -3848,8 +3848,8 @@ try {
     if(!foot || foot.querySelector('.v520-version-chip')) return;
     const el=document.createElement('span');
     el.className='v520-version-chip';
-    el.textContent='v520';
-    el.title='Whole App UI/UX Refresh';
+    el.textContent !== 'v704' && (el.textContent='v704');
+    el.title !== 'Staff Planner v704 · Performance Hotfix' && (el.title='Staff Planner v704 · Performance Hotfix');
     const user=foot.querySelector('.user-mini');
     if(user?.nextSibling) foot.insertBefore(el,user.nextSibling); else foot.prepend(el);
   }
@@ -3959,14 +3959,14 @@ try {
     const chip=foot.querySelector('.v520-version-chip, .v521-version-chip');
     if(chip){
       chip.classList.add('v521-version-chip');
-      chip.textContent='v521';
-      chip.title='Mobile UI clarity polish';
+      chip.textContent !== 'v704' && (chip.textContent='v704');
+      chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix');
       return;
     }
     const el=document.createElement('span');
     el.className='v520-version-chip v521-version-chip';
-    el.textContent='v521';
-    el.title='Mobile UI clarity polish';
+    el.textContent !== 'v704' && (el.textContent='v704');
+    el.title !== 'Staff Planner v704 · Performance Hotfix' && (el.title='Staff Planner v704 · Performance Hotfix');
     foot.prepend(el);
   }
 
@@ -4243,7 +4243,7 @@ try {
 
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v521-version-chip,.v520-version-chip');
-    if(chip){chip.textContent='v522';chip.title='OT submenu mobile navigation';chip.classList.add('v522-version-chip');}
+    if(chip){chip.textContent !== 'v704' && (chip.textContent='v704');chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix');chip.classList.add('v522-version-chip');}
   }
 
   function apply(root=document){
@@ -4386,7 +4386,7 @@ try {
 
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v522-version-chip,.v521-version-chip,.v520-version-chip');
-    if(chip){chip.textContent='v523';chip.title='Sidebar tree submenu';chip.classList.add('v523-version-chip');}
+    if(chip){chip.textContent !== 'v704' && (chip.textContent='v704');chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix');chip.classList.add('v523-version-chip');}
   }
 
   function installTree(){
@@ -4783,7 +4783,7 @@ try {
 
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
-    if(chip){chip.textContent='v524';chip.title='Unified sidebar tree navigation';chip.classList.add('v524-version-chip');}
+    if(chip){chip.textContent !== 'v704' && (chip.textContent='v704');chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix');chip.classList.add('v524-version-chip');}
   }
 
   function applyLeaveSubview(){
@@ -5212,7 +5212,7 @@ try {
 
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
-    if(chip){chip.textContent='v525';chip.title='OT payday tracker';chip.classList.add('v525-version-chip');}
+    if(chip){chip.textContent !== 'v704' && (chip.textContent='v704');chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix');chip.classList.add('v525-version-chip');}
   }
   let queued=false;
   function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;decorateVersion();hydrate(false);});}

@@ -31,7 +31,7 @@
   }
   function savedAt(key,day){return cache.rows.some(r=>r.trainee_key===key&&iso(r.work_date)===day)||
     cache.plans.some(p=>p.active!==false&&p.trainee_key===key&&iso(p.start_date)<=day&&day<=iso(p.end_date));}
-  function readyFor(month){return cache.loaded&&cache.month===keyMonth(month)}
+  function readyFor(month){return cache.loaded&&cache.month===keyMonth(month)&&cacheOwner===owner()}
   function monthTrainees(month){
     if(!readyFor(month))return [];
     const b=bounds(month),m=new Map();
@@ -92,11 +92,20 @@
       .map(r=>{const row=directoryMatch(r.key),label=row?(row.trainee_staff_id?staffName(row.trainee_staff_id):row.trainee_name):r.label||r.key;
         return `<small class="v703-mentor-badge">ดูแล: ${esc(label)}</small>`;}).join('');
   }
-  async function load(month,{force=false}={}){
-    const m=keyMonth(month);
-    if(!force&&readyFor(m)&&Date.now()-cache.stamp<120000)return cache;
-    if(cache.loading&&cache.loading.month===m)return cache.loading.promise;
-    if(!db())throw new Error('ยังไม่เชื่อมต่อฐานข้อมูล');
+  const pendingLoads=new Map(),pendingEnsures=new Map(),failUntil=new Map();
+  let requestedKey='',cacheOwner='';
+  const owner=()=>String(st()?.profile?.id||'')+'|'+String(admin());
+  function activeMonth(){const s=st(),p=s?.page;
+    if(p==='positionMonth')return keyMonth(s.positionMonthKey||s.monthKey);
+    if(p==='positionMonthView')return keyMonth(s.positionMonthViewKey||s.monthKey);
+    if(p==='dashboard')return keyMonth(String(s.dashboardDateV443||s.dashboardDate||s.selectedDate||new Date().toLocaleDateString('sv-SE')).slice(0,7));
+    if(p==='internManagement')return currentMonth();return '';
+  }
+  function load(month,{force=false}={}){
+    const m=keyMonth(month),who=owner(),key=who+'|'+m;requestedKey=key;
+    if(!force&&readyFor(m))return Promise.resolve(cache);
+    if(pendingLoads.has(key))return pendingLoads.get(key);
+    if(!db())return Promise.reject(new Error('ยังไม่เชื่อมต่อฐานข้อมูล'));
     const b=bounds(m);
     const promise=(async()=>{
       const [days,dir,plans,mentors]=await Promise.all([
@@ -105,26 +114,30 @@
         db().from('cnmi_training_plans_v700').select('*').lte('start_date',b.last).gte('end_date',b.first),
         db().from('cnmi_training_mentors_v700').select('*').gte('work_date',b.first).lte('work_date',b.last)
       ]);
+      // Keep the legacy directory fallback available if the daily v703 schema cannot be read.
+      if(!dir.error&&requestedKey===key&&owner()===who&&st()){st().traineeDirectoryV273=dir.data||[];st().traineeDirectoryLoadedV273=true;}
       if(days.error)throw new Error('ยังไม่ติดตั้ง SQL v703 หรือสิทธิ์อ่านข้อมูลไม่ถูกต้อง: '+days.error.message);
       if(dir.error)throw new Error('ทะเบียนผู้ฝึก: '+dir.error.message);
+      if(requestedKey!==key||owner()!==who)return cache;
       cache.rows=days.data||[];cache.directory=dir.data||[];cache.plans=plans.error?[]:(plans.data||[]);
       cache.mentors=mentors.error?[]:(mentors.data||[]);
-      cache.month=m;cache.loaded=true;cache.error='';cache.stamp=Date.now();
-      if(st()) {st().traineeDirectoryV273=cache.directory;st().traineeDirectoryLoadedV273=true;}
+      cache.month=m;cacheOwner=who;cache.loaded=true;cache.error='';cache.stamp=Date.now();failUntil.delete(key);
+      if(st()){st().traineeDirectoryV273=cache.directory;st().traineeDirectoryLoadedV273=true;}
       return cache;
-    })();cache.loading={month:m,promise};
-    try{return await promise;}catch(e){cache.error=e.message||String(e);cache.loaded=false;throw e;}
-    finally{if(cache.loading?.promise===promise)cache.loading=null;}
+    })().catch(e=>{failUntil.set(key,Date.now()+30000);if(requestedKey===key&&owner()===who){cache.error=e.message||String(e);if(!readyFor(m))cache.loaded=false;}throw e;})
+      .finally(()=>{pendingLoads.delete(key);if(cache.loading?.promise===promise)cache.loading=null;});
+    pendingLoads.set(key,promise);cache.loading={month:m,promise};return promise;
   }
   function rerenderIfRelevant(month){const page=st()?.page;
-    if(['positionMonth','positionMonthView','dashboard'].includes(page)&&keyMonth(month)===cache.month)
-      try{global.renderPage?.();}catch(e){console.warn('[v703] render',e);}
+    if(['positionMonth','positionMonthView','dashboard'].includes(page)&&readyFor(month)&&activeMonth()===month)
+      try{global.renderPage?.();}catch(e){console.warn('[v704] render',e);}
   }
-  const loadingAlerts=new Set();
-  function ensureMonth(month){const m=keyMonth(month);if(readyFor(m))return Promise.resolve(cache);
-    return load(m).then(v=>{rerenderIfRelevant(m);return v;}).catch(e=>{
-      if(!loadingAlerts.has(m)){loadingAlerts.add(m);console.warn('[v703]',e.message);}
-      return cache;});
+  function ensureMonth(month){const m=keyMonth(month),key=owner()+'|'+m;requestedKey=key;
+    if(readyFor(m)||!st()?.profile)return Promise.resolve(cache);
+    if(pendingEnsures.has(key))return pendingEnsures.get(key);
+    if((failUntil.get(key)||0)>Date.now())return Promise.resolve(cache);
+    const promise=load(m).then(v=>{rerenderIfRelevant(m);return v;}).catch(e=>{console.warn('[v704]',e.message);return cache;}).finally(()=>pendingEnsures.delete(key));
+    pendingEnsures.set(key,promise);return promise;
   }
   function assertAdmin(){if(!admin())throw new Error('เฉพาะ Admin เท่านั้น');if(!db())throw new Error('ไม่พบ Supabase');}
   function staffTraineeId(key){return key.startsWith('staff:')?key.slice(6):'';}
@@ -212,7 +225,7 @@
     if(!admin()){host.innerHTML='<div class="card">เมนูนี้สำหรับ Admin</div>';return true;}
     const title=document.getElementById('pageTitle');if(title)title.textContent='ทะเบียนผู้ฝึก';
     host.innerHTML=directoryHtml();const m=currentMonth();
-    if(!readyFor(m))load(m).then(()=>{if(st()?.page==='internManagement')host.innerHTML=directoryHtml();}).catch(()=>{if(st()?.page==='internManagement')host.innerHTML=directoryHtml();});
+    if(!readyFor(m)&&!(failUntil.get(owner()+'|'+m)>Date.now())){const node=host.firstElementChild;load(m).then(()=>{if(st()?.page==='internManagement'&&host.firstElementChild===node&&currentMonth()===m)host.innerHTML=directoryHtml();}).catch(()=>{if(st()?.page==='internManagement'&&host.firstElementChild===node)host.innerHTML=directoryHtml();});}
     return true;
   }
   function signal(msg,kind='error'){try{global.showToast?.(msg,{tone:kind})}catch(_){ }if(kind==='error')console.error('[v703]',msg);}

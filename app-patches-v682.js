@@ -289,7 +289,7 @@ try {
   install();
 
   function versionChip(){
-    try { document.querySelectorAll('.v520-version-chip,.v542-version-chip,.v524-version-chip').forEach(chip=>{ chip.textContent='v572'; chip.title='V572: OT submenu navigation + admin temporary password + duplicate leave guard'; }); } catch (_) {}
+    try { document.querySelectorAll('.v520-version-chip,.v542-version-chip,.v524-version-chip').forEach(chip=>{ chip.textContent !== 'v704' && (chip.textContent='v704'); chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix'); }); } catch (_) {}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',versionChip,{once:true}); else versionChip();
   window.addEventListener('pageshow',versionChip);
@@ -849,7 +849,7 @@ try {
   }
 
   function versionChip(){
-    try{document.querySelectorAll('.v520-version-chip,.v542-version-chip,.v524-version-chip').forEach(chip=>{chip.textContent='v576';chip.title='V576: separate leave and no-duty quotas';});}catch(_){}
+    try{document.querySelectorAll('.v520-version-chip,.v542-version-chip,.v524-version-chip').forEach(chip=>{chip.textContent !== 'v704' && (chip.textContent='v704');chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix');});}catch(_){}
   }
 
   let tries=0; const timer=setInterval(()=>{tries++; const a=installSaveGuard(),b=patchRenderLeave(),c=patchFriendlyDbError(); if((a&&b&&c)||tries>100) clearInterval(timer);},50);
@@ -1007,8 +1007,8 @@ try {
   function markVersion(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
       if(!x||!/^v\d+/i.test(String(x.textContent||'').trim()))return;
-      x.textContent='v605';
-      x.title='V605: ล็อกวันที่ในหน้า Export HR + แก้ส่วนต่าง PDF';
+      x.textContent !== 'v704' && (x.textContent='v704');
+      x.title !== 'Staff Planner v704 · Performance Hotfix' && (x.title='Staff Planner v704 · Performance Hotfix');
     });
   }
   setTimeout(markVersion,500);
@@ -1160,7 +1160,7 @@ try {
   }
 
   function markVersion(){
-    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{if(!x||!/^v\d+/i.test(String(x.textContent||'').trim()))return;x.textContent='v578';x.title='Long Weekend No-Duty Quota';});
+    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{if(!x||!/^v\d+/i.test(String(x.textContent||'').trim()))return;x.textContent !== 'v704' && (x.textContent='v704');x.title !== 'Staff Planner v704 · Performance Hotfix' && (x.title='Staff Planner v704 · Performance Hotfix');});
   }
 
   let tries=0;const timer=setInterval(()=>{tries++;if(installSaveGuard()||tries>120)clearInterval(timer);},50);
@@ -1254,7 +1254,7 @@ try {
   function markVersion(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
       if(!x||!/^v\d+/i.test(String(x.textContent||'').trim())) return;
-      x.textContent='v587'; x.title='Staff/Admin OT parity + canonical real rows';
+      x.textContent !== 'v704' && (x.textContent='v704'); x.title !== 'Staff Planner v704 · Performance Hotfix' && (x.title='Staff Planner v704 · Performance Hotfix');
     });
   }
 
@@ -1289,7 +1289,7 @@ try {
   function mark(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
       if(!x||!/^v\d+/i.test(String(x.textContent||'').trim())) return;
-      x.textContent='v585'; x.title='OT Staff Detail Performance';
+      x.textContent !== 'v704' && (x.textContent='v704'); x.title !== 'Staff Planner v704 · Performance Hotfix' && (x.title='Staff Planner v704 · Performance Hotfix');
     });
   }
   setTimeout(mark,400);
@@ -1444,7 +1444,7 @@ try {
   function markVersion(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
       if(!x||!/^v\d+/i.test(String(x.textContent||'').trim())) return;
-      x.textContent='v587'; x.title='Staff/Admin OT parity';
+      x.textContent !== 'v704' && (x.textContent='v704'); x.title !== 'Staff Planner v704 · Performance Hotfix' && (x.title='Staff Planner v704 · Performance Hotfix');
     });
   }
 
@@ -1643,7 +1643,7 @@ try {
     `; document.head.appendChild(st);
   }
   function markVersion(){
-    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{ if(!x||!/^v\d+/i.test(String(x.textContent||'').trim()))return; x.textContent='v588'; x.title='Approval canonical OT parity'; });
+    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{ if(!x||!/^v\d+/i.test(String(x.textContent||'').trim()))return; x.textContent !== 'v704' && (x.textContent='v704'); x.title !== 'Staff Planner v704 · Performance Hotfix' && (x.title='Staff Planner v704 · Performance Hotfix'); });
   }
   async function warm(){
     try{ await window.cnmiV577?.preloadOtReferenceData?.((()=>{try{const h=String(location.hash||'');const q=h.includes('?')?new URLSearchParams(h.split('?')[1]):null;return String(q?.get('month')||'').slice(0,7);}catch(_){return '';}})(),{force:false}); }catch(_){ }
@@ -1872,7 +1872,7 @@ try {
     try{ if(String(location.hash||'').startsWith('#/ot')&&typeof renderPage==='function')renderPage(); }catch(_){ }
   }
   function markVersion(){
-    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent='v589';x.title='Trade chain net hours + OT rate override';}});
+    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent !== 'v704' && (x.textContent='v704');x.title !== 'Staff Planner v704 · Performance Hotfix' && (x.title='Staff Planner v704 · Performance Hotfix');}});
   }
   let tries=0; const timer=setInterval(()=>{tries++;if(install()||tries>100){clearInterval(timer);setTimeout(()=>{markVersion();hydrateAndRender({force:false});},160);}},60);
   window.addEventListener('hashchange',()=>setTimeout(()=>{install();markVersion();hydrateAndRender({force:false});},100));
@@ -2008,7 +2008,7 @@ try {
 
   function markVersion(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
-      if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent='v590';x.title='OT rate override persistence';}
+      if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent !== 'v704' && (x.textContent='v704');x.title !== 'Staff Planner v704 · Performance Hotfix' && (x.title='Staff Planner v704 · Performance Hotfix');}
     });
   }
   let tries=0; const timer=setInterval(()=>{
@@ -2041,7 +2041,7 @@ try {
   }
   function mark(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
-      if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent='v591';x.title='OT rate override core persistence';}
+      if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent !== 'v704' && (x.textContent='v704');x.title !== 'Staff Planner v704 · Performance Hotfix' && (x.title='Staff Planner v704 · Performance Hotfix');}
     });
   }
   setTimeout(mark,120);
@@ -2146,8 +2146,8 @@ try {
   function versionChip(){
     try{
       document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(chip=>{
-        chip.textContent='v592';
-        chip.title='Flat Admin Extra OT Menu (V592)';
+        chip.textContent !== 'v704' && (chip.textContent='v704');
+        chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix');
       });
     }catch(_){}
   }
@@ -2318,7 +2318,7 @@ try {
   }
 
   function versionChip(){
-    try{document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(chip=>{chip.textContent='v593';chip.title='Admin OT Zone + Admin Mode Guard (V593)';});}catch(_){ }
+    try{document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(chip=>{chip.textContent !== 'v704' && (chip.textContent='v704');chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix');});}catch(_){ }
   }
   function apply(){moveOtTree();ensureBanner();versionChip();}
   function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;apply();});}
@@ -3040,8 +3040,8 @@ try {
   function versionChip() {
     try {
       document.querySelectorAll('.v520-version-chip,.v542-version-chip,.v524-version-chip').forEach(chip => {
-        chip.textContent = 'v606';
-        chip.title = 'V606: แก้การ์ดตรวจโควตาซ้ำในประวัติการลา';
+        chip.textContent !== 'v704' && (chip.textContent='v704');
+        chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix');
       });
     } catch (_) {}
   }
@@ -6380,7 +6380,7 @@ try {
   }
 
   // Initial member counts are hydrated without rebuilding the main form.
-  function versionChip(){document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(el=>{if(el.textContent!=='v671')el.textContent='v671';if(el.title!=='v671 แก้หน้าแอปค้าง คงระบบกิจกรรมแบ่งรอบ')el.title='v671 แก้หน้าแอปค้าง คงระบบกิจกรรมแบ่งรอบ';});}
+  function versionChip(){document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(el=>{if(el.textContent!=='v671')el.textContent !== 'v704' && (el.textContent='v704');if(el.title!=='v671 แก้หน้าแอปค้าง คงระบบกิจกรรมแบ่งรอบ')el.title !== 'Staff Planner v704 · Performance Hotfix' && (el.title='Staff Planner v704 · Performance Hotfix');});}
   // V671 freeze fix: observe only direct page swaps, not the entire app subtree.
   // V654 called versionChip() from a subtree MutationObserver. Updating the chip
   // changed the observed DOM and could enter a mutation feedback loop with
@@ -6546,8 +6546,8 @@ try {
 
   function versionChipOnce() {
     document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(el => {
-      if (el.textContent.trim() === 'v671') el.textContent = 'v672';
-      if (el.title.includes('v671')) el.title = 'v672 เลือกผู้เข้าร่วมกิจกรรมแต่ละรอบอ่านง่าย';
+      if (el.textContent.trim() === 'v671') el.textContent !== 'v704' && (el.textContent='v704');
+      if (el.title.includes('v671')) el.title !== 'Staff Planner v704 · Performance Hotfix' && (el.title='Staff Planner v704 · Performance Hotfix');
     });
     enhanceAll(document);
   }
@@ -7306,7 +7306,7 @@ try {
     // The older sidebar scripts keep displaying v568; show the deployed bundle
     // version so a user can confirm that the new fix actually reached the browser.
     document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(chip=>{
-      if (chip.textContent !== 'v682') { chip.textContent='v682'; chip.title='Staff Planner v682 · แพทย์ Consult โทรจากชื่อได้ทุกช่วงเวร'; }
+      if (chip.textContent !== 'v682') { chip.textContent !== 'v704' && (chip.textContent='v704'); chip.title !== 'Staff Planner v704 · Performance Hotfix' && (chip.title='Staff Planner v704 · Performance Hotfix'); }
     });
     const card = document.querySelector('#pageContent [data-v452-physician-card]');
     if (watchedCard !== card) {
