@@ -289,7 +289,7 @@ try {
   install();
 
   function versionChip(){
-    try { document.querySelectorAll('.v520-version-chip,.v542-version-chip,.v524-version-chip').forEach(chip=>{ chip.textContent !== 'v710' && (chip.textContent='v710'); chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime'); }); } catch (_) {}
+    try { document.querySelectorAll('.v520-version-chip,.v542-version-chip,.v524-version-chip').forEach(chip=>{ chip.textContent !== 'v711' && (chip.textContent='v711'); chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime'); }); } catch (_) {}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',versionChip,{once:true}); else versionChip();
   window.addEventListener('pageshow',versionChip);
@@ -849,7 +849,7 @@ try {
   }
 
   function versionChip(){
-    try{document.querySelectorAll('.v520-version-chip,.v542-version-chip,.v524-version-chip').forEach(chip=>{chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');});}catch(_){}
+    try{document.querySelectorAll('.v520-version-chip,.v542-version-chip,.v524-version-chip').forEach(chip=>{chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');});}catch(_){}
   }
 
   let tries=0; const timer=setInterval(()=>{tries++; const a=installSaveGuard(),b=patchRenderLeave(),c=patchFriendlyDbError(); if((a&&b&&c)||tries>100) clearInterval(timer);},50);
@@ -1007,8 +1007,8 @@ try {
   function markVersion(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
       if(!x||!/^v\d+/i.test(String(x.textContent||'').trim()))return;
-      x.textContent !== 'v710' && (x.textContent='v710');
-      x.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (x.title='Staff Planner v710 · Performance & Modular Runtime');
+      x.textContent !== 'v711' && (x.textContent='v711');
+      x.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (x.title='Staff Planner v711 · Performance & Modular Runtime');
     });
   }
   setTimeout(markVersion,500);
@@ -1160,7 +1160,7 @@ try {
   }
 
   function markVersion(){
-    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{if(!x||!/^v\d+/i.test(String(x.textContent||'').trim()))return;x.textContent !== 'v710' && (x.textContent='v710');x.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (x.title='Staff Planner v710 · Performance & Modular Runtime');});
+    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{if(!x||!/^v\d+/i.test(String(x.textContent||'').trim()))return;x.textContent !== 'v711' && (x.textContent='v711');x.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (x.title='Staff Planner v711 · Performance & Modular Runtime');});
   }
 
   let tries=0;const timer=setInterval(()=>{tries++;if(installSaveGuard()||tries>120)clearInterval(timer);},50);
@@ -1254,7 +1254,7 @@ try {
   function markVersion(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
       if(!x||!/^v\d+/i.test(String(x.textContent||'').trim())) return;
-      x.textContent !== 'v710' && (x.textContent='v710'); x.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (x.title='Staff Planner v710 · Performance & Modular Runtime');
+      x.textContent !== 'v711' && (x.textContent='v711'); x.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (x.title='Staff Planner v711 · Performance & Modular Runtime');
     });
   }
 
@@ -1289,7 +1289,7 @@ try {
   function mark(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
       if(!x||!/^v\d+/i.test(String(x.textContent||'').trim())) return;
-      x.textContent !== 'v710' && (x.textContent='v710'); x.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (x.title='Staff Planner v710 · Performance & Modular Runtime');
+      x.textContent !== 'v711' && (x.textContent='v711'); x.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (x.title='Staff Planner v711 · Performance & Modular Runtime');
     });
   }
   setTimeout(mark,400);
@@ -1444,7 +1444,7 @@ try {
   function markVersion(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
       if(!x||!/^v\d+/i.test(String(x.textContent||'').trim())) return;
-      x.textContent !== 'v710' && (x.textContent='v710'); x.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (x.title='Staff Planner v710 · Performance & Modular Runtime');
+      x.textContent !== 'v711' && (x.textContent='v711'); x.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (x.title='Staff Planner v711 · Performance & Modular Runtime');
     });
   }
 
@@ -1643,7 +1643,7 @@ try {
     `; document.head.appendChild(st);
   }
   function markVersion(){
-    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{ if(!x||!/^v\d+/i.test(String(x.textContent||'').trim()))return; x.textContent !== 'v710' && (x.textContent='v710'); x.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (x.title='Staff Planner v710 · Performance & Modular Runtime'); });
+    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{ if(!x||!/^v\d+/i.test(String(x.textContent||'').trim()))return; x.textContent !== 'v711' && (x.textContent='v711'); x.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (x.title='Staff Planner v711 · Performance & Modular Runtime'); });
   }
   async function warm(){
     try{ await window.cnmiV577?.preloadOtReferenceData?.((()=>{try{const h=String(location.hash||'');const q=h.includes('?')?new URLSearchParams(h.split('?')[1]):null;return String(q?.get('month')||'').slice(0,7);}catch(_){return '';}})(),{force:false}); }catch(_){ }
@@ -1872,7 +1872,7 @@ try {
     try{ if(String(location.hash||'').startsWith('#/ot')&&typeof renderPage==='function')renderPage(); }catch(_){ }
   }
   function markVersion(){
-    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent !== 'v710' && (x.textContent='v710');x.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (x.title='Staff Planner v710 · Performance & Modular Runtime');}});
+    document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent !== 'v711' && (x.textContent='v711');x.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (x.title='Staff Planner v711 · Performance & Modular Runtime');}});
   }
   let tries=0; const timer=setInterval(()=>{tries++;if(install()||tries>100){clearInterval(timer);setTimeout(()=>{markVersion();hydrateAndRender({force:false});},160);}},60);
   window.addEventListener('hashchange',()=>setTimeout(()=>{install();markVersion();hydrateAndRender({force:false});},100));
@@ -2008,7 +2008,7 @@ try {
 
   function markVersion(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
-      if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent !== 'v710' && (x.textContent='v710');x.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (x.title='Staff Planner v710 · Performance & Modular Runtime');}
+      if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent !== 'v711' && (x.textContent='v711');x.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (x.title='Staff Planner v711 · Performance & Modular Runtime');}
     });
   }
   let tries=0; const timer=setInterval(()=>{
@@ -2041,7 +2041,7 @@ try {
   }
   function mark(){
     document.querySelectorAll('.v531-version-chip,.v532-version-chip,.v542-version-chip,.v520-version-chip,[class*="version-chip"]').forEach(x=>{
-      if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent !== 'v710' && (x.textContent='v710');x.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (x.title='Staff Planner v710 · Performance & Modular Runtime');}
+      if(x&&/^v\d+/i.test(String(x.textContent||'').trim())){x.textContent !== 'v711' && (x.textContent='v711');x.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (x.title='Staff Planner v711 · Performance & Modular Runtime');}
     });
   }
   setTimeout(mark,120);

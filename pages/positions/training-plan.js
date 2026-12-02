@@ -61,8 +61,11 @@
     if(isOnLeave(id,day))return {ok:false,message:`${staffName(id)} มีข้อมูลการลาในวันที่ ${day}`};
     return {ok:true};
   };
-  const leaveValid=r=>!/cancelled|canceled|rejected|deleted|ไม่อนุมัติ|ยกเลิกแล้ว/i.test(String(r?.status||''));
-  function isOnLeave(id,day){return (getState()?.leaves||[]).some(r=>String(r.staff_id)===String(id)&&leaveValid(r)&&between(day,r.start_date,r.end_date||r.start_date)&&!String(r.leave_type||r.type||'').includes('ไม่รับเวร'));}
+  // Use the same leave classification as the monthly position matrix, including
+  // generic leave request types with a specific reason and final inactive statuses.
+  function leaveValid(r){try{return isLeaveEffective(r);}catch(_){return !/^(cancelled|canceled|rejected|deleted|inactive|void|ไม่อนุมัติ|ยกเลิกแล้ว|ลบทิ้ง)$/i.test(String(r?.status||r?.approval_status||'').trim());}}
+  function noDuty(r){try{return isNoDutyLeaveType(r);}catch(_){return [r?.leave_type,r?.reason_type,r?.type,r?.reason].some(x=>String(x||'').trim()==='ไม่รับเวร');}}
+  function isOnLeave(id,day){return (getState()?.leaves||[]).some(r=>String(r.staff_id)===String(id)&&leaveValid(r)&&between(day,r.start_date,r.end_date||r.start_date)&&!noDuty(r));}
   const dayMentor= (planId,day)=>cache.days.find(r=>r.plan_id===planId&&r.work_date===day);
   const mentorFor=(plan,day)=>{const change=dayMentor(plan.id,day);return change?change.mentor_staff_id||'':plan.default_mentor_staff_id||'';};
   const candidatesFor=(day,room)=>{

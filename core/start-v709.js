@@ -14,7 +14,7 @@
     };
     guarded.__cnmi710SingleFlight=true;window.enterApp=guarded;try{enterApp=guarded;}catch(_){}
   }
-  console.info('[Staff Planner v710] พร้อมใช้งาน · cnmiPerf.sample(10000)');
+  console.info('[Staff Planner v711] พร้อมใช้งาน · cnmiPerf.sample(10000)');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

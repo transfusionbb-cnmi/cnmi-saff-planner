@@ -1787,9 +1787,7 @@ async function v651PublishCurrentPlan(key){
   }
   function leaveOn(staffId,date,{hideNoDuty=false}={}){
     const id=normId(staffId),ctx=v709MatrixContext;let source=S()?.leaves||[];if(ctx){if(!ctx.leaves.has(id))ctx.leaves.set(id,source.filter(item=>normId(item?.staff_id)===id));source=ctx.leaves.get(id);}
-    const row=source.find(item=>normId(item?.staff_id)===id&&leaveEffective(item)&&normDate(item?.start_date)<=normDate(date)&&normDate(item?.end_date||item?.start_date)>=normDate(date));
-    if (!row || (hideNoDuty&&isNoDuty(row))) return null;
-    return row;
+    return source.find(item=>normId(item?.staff_id)===id&&leaveEffective(item)&&(!hideNoDuty||!isNoDuty(item))&&normDate(item?.start_date)<=normDate(date)&&normDate(item?.end_date||item?.start_date)>=normDate(date))||null;
   }
   function leaveClass(row){
     try { return leaveCellClass(row); }
@@ -2216,11 +2214,16 @@ async function v651PublishCurrentPlan(key){
     if(trainingMentor){
       e.stopImmediatePropagation();const td=trainingMentor.closest('[data-v703-cell]');if(!td)return;
       const duty=td.querySelector('[data-v703-duty]'),status=td.querySelector('[data-v275-status]');
+      const restoreTrainingCell=()=>{
+        const before=td.dataset.before||'',saved=window.cnmiV703.dayRecord(td.dataset.key,td.dataset.date);
+        duty.value=before;td.querySelector('.v703-mentor-row').hidden=before!=='__training__';
+        trainingMentor.innerHTML=before==='__training__'?window.cnmiV703.mentorOptions(td.dataset.date,td.dataset.staffId,saved?.mentor_staff_id||''):'<option value="">— เลือกพี่เลี้ยง —</option>';
+      };
       if(!trainingMentor.value){status.textContent='เลือกพี่เลี้ยง';return;}
       duty.disabled=true;trainingMentor.disabled=true;status.textContent='กำลังบันทึก…';
       window.cnmiV703.saveTraining(td.dataset.key,td.dataset.date,trainingMentor.value)
-        .then(saved=>{if(saved){rerender(snapshot('.v275-position-wrap'));}else{status.textContent='ไม่ได้เปลี่ยน';duty.value=td.dataset.before||'';}})
-        .catch(error=>{duty.value=td.dataset.before||'';status.textContent='บันทึกไม่สำเร็จ';toast(error.message,'error');})
+        .then(saved=>{if(saved){rerender(snapshot('.v275-position-wrap'));}else{restoreTrainingCell();status.textContent='ไม่ได้เปลี่ยน';}})
+        .catch(error=>{restoreTrainingCell();status.textContent='บันทึกไม่สำเร็จ';toast(error.message,'error');})
         .finally(()=>{duty.disabled=false;trainingMentor.disabled=false;});
       return;
     }

@@ -32,8 +32,8 @@ try {
     const chip=document.querySelector('.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
     if(chip){
       if(chip.classList.contains('v528-version-chip')||chip.classList.contains('v527-version-chip')) return;
-      chip.textContent !== 'v710' && (chip.textContent='v710');
-      chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+      chip.textContent !== 'v711' && (chip.textContent='v711');
+      chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
       chip.classList.add('v526-version-chip');
     }
   }
@@ -240,7 +240,7 @@ try {
   document.addEventListener('input',e=>{if(e.target?.closest?.('#v527AdjustmentForm')){if(e.target.name==='hr_units')e.target.dataset.edited='1';syncAdjustmentPreview(e.target.closest('form'));}if(e.target?.id==='v527ParticipantSearch'){const q=String(e.target.value||'').trim().toLowerCase();document.querySelectorAll('#v527ParticipantGrid [data-v527-person]').forEach(el=>{const hide=q&&!String(el.dataset.name||'').includes(q);el.classList.toggle('v527-filtered',hide);});}if(e.target?.matches?.('#v527ParticipantGrid input[type="checkbox"]'))updateCount();},true);
   document.addEventListener('change',e=>{if(e.target?.closest?.('#v527AdjustmentForm'))syncAdjustmentPreview(e.target.closest('form'));if(e.target?.closest?.('#v527ActivityForm')&&e.target.name==='work_date')refreshParticipantStatuses();if(e.target?.id==='otMoneyMonthV241'){cache.clear();setTimeout(hydrate,120);}},true);
 
-  function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;const chip=document.querySelector('.v526-version-chip,.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');if(chip){if(chip.textContent!=='v527')chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');chip.classList.add('v527-version-chip');}}
+  function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;const chip=document.querySelector('.v526-version-chip,.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');if(chip){if(chip.textContent!=='v527')chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');chip.classList.add('v527-version-chip');}}
   let queued=false;function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;decorateVersion();syncAdjustmentPreview(document.getElementById('v527AdjustmentForm'));updateCount();hydrate();});}
   function start(){decorateVersion();queue();const content=document.getElementById('pageContent');if(content)window.cnmiPerf.observe("patch-v527-ot-adjustment-ledger.js",ms=>{for(const m of ms){if(m.addedNodes?.length){queue();break;}}}).observe(content,{childList:true,subtree:true});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
@@ -302,8 +302,8 @@ try {
     if(window.__CNMI_V529_OT_ADJUSTMENT_VISIBILITY__) return;
     const chip=document.querySelector('.v527-version-chip,.v526-version-chip,.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
     if(chip){
-      if(chip.textContent!=='v528') chip.textContent !== 'v710' && (chip.textContent='v710');
-      chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+      if(chip.textContent!=='v528') chip.textContent !== 'v711' && (chip.textContent='v711');
+      chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
       chip.classList.add('v528-version-chip');
     }
   }
@@ -635,7 +635,7 @@ try {
   }
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v528-version-chip,.v527-version-chip,.v526-version-chip,.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
-    if(chip){chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');chip.classList.add('v529-version-chip');}
+    if(chip){chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');chip.classList.add('v529-version-chip');}
   }
   function queue(delay=30){clearTimeout(rerenderTimer);rerenderTimer=setTimeout(()=>{decorateVersion();render();},delay);}
   document.addEventListener('change',e=>{
@@ -827,7 +827,7 @@ try {
 
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v531-version-chip,.v530-version-chip,.v529-version-chip,.v528-version-chip,.v527-version-chip,.v526-version-chip,.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
-    if(chip&&chip.textContent!=='v532'){chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');chip.classList.add('v532-version-chip');}
+    if(chip&&chip.textContent!=='v532'){chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');chip.classList.add('v532-version-chip');}
   }
 
   const previousRenderOtPage=window.renderOtPage||(typeof renderOtPage==='function'?renderOtPage:null);
@@ -1077,7 +1077,7 @@ try {
   function queue(force=false,delay=80){clearTimeout(renderTimer);renderTimer=setTimeout(()=>renderCurrent(force),delay);}
   async function rerender(force=false){previewCache.clear();reviewCache.clear();queue(force,10);}
 
-  function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;const chip=document.querySelector('.v532-version-chip,.v531-version-chip,.v530-version-chip,.v529-version-chip,.v528-version-chip,.v527-version-chip,.v526-version-chip,.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');if(chip&&chip.textContent!=='v533'){chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');chip.classList.add('v533-version-chip');}}
+  function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;const chip=document.querySelector('.v532-version-chip,.v531-version-chip,.v530-version-chip,.v529-version-chip,.v528-version-chip,.v527-version-chip,.v526-version-chip,.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');if(chip&&chip.textContent!=='v533'){chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');chip.classList.add('v533-version-chip');}}
 
   // Extend V532 post-export: create an awaiting-PDF reconciliation record after the locked snapshot is created.
   function wrapV532(){const api=window.cnmiV532ExportGuard;if(!api||api.__v533Wrapped)return;const old=api.postExport;if(typeof old==='function'){api.postExport=async function(ctx){const out=await old.apply(this,arguments);try{const expected=(ctx?.totals||[]).reduce((s,t)=>s+Number(t.money||0),0);await ensureReview(ctx.batchId,ctx?.data?.source?.month||ctx?.source?.month||selectedMonth(),expected);}catch(err){console.warn('[V533] create PDF review placeholder failed',err);}setTimeout(()=>{try{S().otMenuV369='export';S().otSubtabV241='export';renderPage();}catch(_){queue(true,0);}},220);return out;};}api.__v533Wrapped=true;}
@@ -1147,8 +1147,8 @@ try {
     const selectors=['.v533-version-chip','.v532-version-chip','.v531-version-chip','.v530-version-chip','.v529-version-chip','.v528-version-chip','.v527-version-chip','.v526-version-chip','.v525-version-chip','.v524-version-chip','.v523-version-chip','.v522-version-chip','.v521-version-chip','.v520-version-chip'];
     const chip=document.querySelector(selectors.join(','));
     if(chip&&chip.textContent!=='v534'){
-      chip.textContent !== 'v710' && (chip.textContent='v710');
-      chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+      chip.textContent !== 'v711' && (chip.textContent='v711');
+      chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
       chip.classList.add('v534-version-chip');
     }
   }
@@ -1552,8 +1552,8 @@ try {
   function updateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v534-version-chip,.v533-version-chip,.v532-version-chip,.v531-version-chip,.v530-version-chip,.v529-version-chip,.v528-version-chip,.v527-version-chip,.v526-version-chip,.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
     if(chip&&chip.textContent!=='v535'){
-      chip.textContent !== 'v710' && (chip.textContent='v710');
-      chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+      chip.textContent !== 'v711' && (chip.textContent='v711');
+      chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
       chip.classList.add('v535-version-chip');
     }
   }
@@ -1833,8 +1833,8 @@ try {
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v539-version-chip,.v535-version-chip,.v534-version-chip,.v533-version-chip,.v532-version-chip,.v531-version-chip,.v530-version-chip,.v529-version-chip,.v528-version-chip,.v527-version-chip,.v526-version-chip,.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
     if(!chip) return;
-    chip.textContent !== 'v710' && (chip.textContent='v710');
-    chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+    chip.textContent !== 'v711' && (chip.textContent='v711');
+    chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
     chip.classList.add('v540-version-chip');
   }
 
@@ -2112,7 +2112,7 @@ try {
 
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v540-version-chip,.v539-version-chip,.v535-version-chip,.v534-version-chip,.v533-version-chip,.v532-version-chip,.v531-version-chip,.v530-version-chip,.v529-version-chip,.v528-version-chip,.v527-version-chip,.v526-version-chip,.v525-version-chip,.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
-    if(!chip)return;chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');chip.classList.add('v541-version-chip');
+    if(!chip)return;chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');chip.classList.add('v541-version-chip');
   }
 
   function start(){
@@ -2274,8 +2274,8 @@ try {
 
   function setVersion551(root=document){
     root.querySelectorAll?.('.v520-version-chip').forEach(chip=>{
-      if(chip.textContent!=='v551') chip.textContent !== 'v710' && (chip.textContent='v710');
-      if(chip.title!=='Mobile UI clarity + training flow polish (V551)') chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+      if(chip.textContent!=='v551') chip.textContent !== 'v711' && (chip.textContent='v711');
+      if(chip.title!=='Mobile UI clarity + training flow polish (V551)') chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
     });
   }
   function applyUi(root=document){
@@ -2518,8 +2518,8 @@ try {
 
   function setVersion(root=document){
     root.querySelectorAll?.('.v520-version-chip').forEach(chip=>{
-      chip.textContent !== 'v710' && (chip.textContent='v710');
-      chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+      chip.textContent !== 'v711' && (chip.textContent='v711');
+      chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
     });
   }
   let queued=false;
@@ -2719,8 +2719,8 @@ try {
 
   function setVersion(root=document){
     root.querySelectorAll?.('.v520-version-chip').forEach(chip=>{
-      chip.textContent !== 'v710' && (chip.textContent='v710');
-      chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+      chip.textContent !== 'v711' && (chip.textContent='v711');
+      chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
     });
   }
   let versionQueued=false;
@@ -2873,7 +2873,7 @@ try {
     return opts.map(([v,label])=>`<option value="${v}" ${selected===v?'selected':''}>${label}</option>`).join('');
   }
   function setVersion(root=document){
-    root.querySelectorAll?.('.v520-version-chip').forEach(chip=>{if(chip.textContent!=='v555') chip.textContent !== 'v710' && (chip.textContent='v710');});
+    root.querySelectorAll?.('.v520-version-chip').forEach(chip=>{if(chip.textContent!=='v555') chip.textContent !== 'v711' && (chip.textContent='v711');});
   }
   function openRequestForAssignment(assignmentId){
     const id=String(assignmentId||'');
@@ -3169,10 +3169,10 @@ try {
       for(const node of mutation.addedNodes||[]){
         if(!node||node.nodeType!==1)continue;
         if(node.matches?.('.v520-version-chip')){
-          if(node.textContent!=='v555')node.textContent !== 'v710' && (node.textContent='v710');
+          if(node.textContent!=='v555')node.textContent !== 'v711' && (node.textContent='v711');
         }
         node.querySelectorAll?.('.v520-version-chip').forEach(chip=>{
-          if(chip.textContent!=='v555')chip.textContent !== 'v710' && (chip.textContent='v710');
+          if(chip.textContent!=='v555')chip.textContent !== 'v711' && (chip.textContent='v711');
         });
       }
     }
@@ -3247,8 +3247,8 @@ try {
 
   function setVersion(root=document){
     root.querySelectorAll?.('.v520-version-chip').forEach(chip=>{
-      if(chip.textContent!=='v558') chip.textContent !== 'v710' && (chip.textContent='v710');
-      chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+      if(chip.textContent!=='v558') chip.textContent !== 'v711' && (chip.textContent='v711');
+      chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
     });
   }
 
@@ -3437,7 +3437,7 @@ try {
       try{window.cnmiV542SidebarOwner?.sync?.();}catch(_){ }
       try{
         document.querySelectorAll('.v520-version-chip').forEach(chip=>{
-          chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+          chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
         });
       }catch(_){ }
     });
@@ -3533,7 +3533,7 @@ try {
   function start(){
     navEverBuilt=!!document.getElementById('mainNav')?.children?.length;
     navContext=contextSignature();
-    try{document.querySelectorAll('.v520-version-chip').forEach(chip=>{chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');});}catch(_){ }
+    try{document.querySelectorAll('.v520-version-chip').forEach(chip=>{chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');});}catch(_){ }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 
@@ -3815,7 +3815,7 @@ try {
 
   // V560 owns the visible version chip. Do not touch the service worker version.
   function decorate(){
-    try{document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(chip=>{chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');});}catch(_){ }
+    try{document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(chip=>{chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');});}catch(_){ }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',decorate,{once:true});else decorate();
   window.addEventListener('pageshow',()=>{decorate();setBusy(false);});
@@ -4158,7 +4158,7 @@ try {
     }
   `;document.head.appendChild(style);
 
-  function versionChip(){try{document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(chip=>{chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');});}catch(_){ }}
+  function versionChip(){try{document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(chip=>{chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');});}catch(_){ }}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',versionChip,{once:true});else versionChip();
   window.addEventListener('pageshow',versionChip);
   window.cnmiAvailabilityV562={version:VERSION,personBlocks,buildTimeline,manpowerCard,blockingActivity};
@@ -4174,7 +4174,7 @@ try {
 (()=>{
   'use strict';
   const RUNNING_VERSION=710;
-  const bundled={"version": "710", "title": "Staff Planner v710 — ชุดตำแหน่งตรง Slot และหยุดโหลดวน", "changes": ["หยุดอ่าน Audit Log ประวัติประกาศตารางเวร 2,000 รายการที่ v553 ไม่ใช้แล้ว", "จำกัดการอ่านข้อมูลซ้ำเมื่อ Supabase ตอบ 500 โดยไม่ปิดบังข้อผิดพลาด", "ป้องกันการเข้าแอปซ้ำจาก Auth events และรวมคำขอพร้อมกัน", "ลดการวาดตารางรายเดือนเมื่อข้อมูลไม่เปลี่ยนและจำกัด Observer เฉพาะเมนู", "ไม่ต้องรัน SQL เพิ่ม ไม่ลบประวัติและข้อมูลย้อนหลัง", "สร้างตัวเลือกจากชุด Slot ที่ตรงจำนวนคนและประเภทวันโดยตรงทั้งเจ้าหน้าที่และน้องใหม่", "Intern มีเพียงว่างหรือผู้รับการฝึก ไม่สร้างตำแหน่งจริง", "เก็บตำแหน่งเดิมย้อนหลังไว้ ตรวจสอบชุด Slot ก่อนบันทึกตำแหน่งใหม่ และไม่สร้างตัวเลือกนอกชุดเมื่อการตั้งค่าไม่ตรง", "เปลี่ยนจำนวน Slot แล้วปรับตัวเลือกเฉพาะวันนั้น ไม่วาดตัวเลือกทั้งหมดซ้ำทุก Observer", "หยุดลบและสร้างป้ายออกหน่วยซ้ำ ให้ v374 เป็นเจ้าของป้าย และเลิกอนุมานวันออกหน่วยจากข้อความใน Dropdown", "อัปเดตป้ายผู้รับผิดชอบเฉพาะเมื่อข้อความเปลี่ยน รวมช่องน้องใหม่ด้วย"]};
+  const bundled={"version": "711", "title": "Staff Planner v711 — แก้บันทึกพี่เลี้ยงและประวัติทะเบียนผู้ฝึก", "changes": ["ใช้กฎวันลาเดียวกับตารางกลางวัน ไม่รับเวรไม่ใช่การลาในเวลางาน", "เลือกพี่เลี้ยงที่มีตำแหน่งจริงได้ทุกห้อง โดยไม่เปลี่ยนห้องฝึกย้อนหลังอัตโนมัติ", "คืนค่า Dropdown เมื่อบันทึกไม่สำเร็จหรือยกเลิก", "คงกฎ Slot และการแก้โหลดวนของ v710", "แยกทะเบียน Intern และเจ้าหน้าที่ใหม่ แสดงวันเพิ่มและแก้ล่าสุด พร้อมผู้บันทึกจากข้อมูลเดิม", "เพิ่มประวัติการเปลี่ยนทะเบียนแบบก่อน–หลังเมื่อกดดู (ต้องติดตั้ง SQL เสริมหนึ่งครั้ง ไม่จำเป็นต่อการแก้พี่เลี้ยง)"]};
   let checking=false, showing=false, lastFetch=0, pending=null;
   function signedIn(){return !!(typeof state!=='undefined'&&state.profile&&document.getElementById('appView')&&!document.getElementById('appView').classList.contains('hidden'));}
   function identity(){return String(state.session?.user?.id||state.profile?.user_id||state.profile?.id||'').trim();}

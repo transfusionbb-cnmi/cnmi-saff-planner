@@ -1,0 +1,86 @@
+{
+  "version": 711,
+  "ordered_scripts": [
+    "core/performance-v709.js",
+    "bootstrap-v545-dependency-failover.js",
+    "config.js",
+    "app-bundle-v569-pre.js",
+    "core/app-legacy.js",
+    "app-bundle-v569-01.js",
+    "app-bundle-v569-02.js",
+    "app-bundle-v569-03.js",
+    "app-bundle-v569-04.js",
+    "app-bundle-v569-05.js",
+    "app-bundle-v569-06.js",
+    "app-bundle-v569-07.js",
+    "compat/bundle08-01.js",
+    "pages/positions/position-room-stats.js",
+    "compat/bundle08-02.js",
+    "compat/bundle09-01.js",
+    "core/router-hash.js",
+    "compat/bundle09-02.js",
+    "core/sidebar-router.js",
+    "compat/bundle09-03.js",
+    "app-bundle-v569-10.js",
+    "compat/patches682-01.js",
+    "pages/ot/admin-navigation.js",
+    "compat/patches682-02.js",
+    "pages/physicians/roster-and-role.js",
+    "pages/ot/ot-hr-workflow.js",
+    "pages/roster/month-balance.js",
+    "compat/patches682-03.js",
+    "pages/roster/published-ledger.js",
+    "compat/patches682-04.js",
+    "pages/physicians/contact-readiness.js",
+    "pages/ot/ot-hr-corrections.js",
+    "compat/patches682-05.js",
+    "patch-v693-supabase-admin-email-sync.js",
+    "patch-v694-repair-admin-auth-email.js",
+    "patch-v697-effective-daily-position-start.js",
+    "pages/positions/training-plan.js",
+    "pages/positions/training-excel.js",
+    "ui-compact-v701.js",
+    "core/start-v709.js"
+  ],
+  "split_checks": [
+    {
+      "original": "app-bundle-v569-09.js",
+      "ordered_modules": [
+        "compat/bundle09-01.js",
+        "core/router-hash.js",
+        "compat/bundle09-02.js",
+        "core/sidebar-router.js",
+        "compat/bundle09-03.js"
+      ],
+      "sha256": "483b52c7124b327476d9c715d7d825bc71b643f2eb04f57d99191aaed9cde7ab"
+    },
+    {
+      "original": "app-bundle-v569-08.js",
+      "ordered_modules": [
+        "compat/bundle08-01.js",
+        "pages/positions/position-room-stats.js",
+        "compat/bundle08-02.js"
+      ],
+      "sha256": "450a552d29c4a9c369b7e51761c47c6cc19a817378f0dcefb6fd002e43bc3acd"
+    },
+    {
+      "original": "app-patches-v682.js",
+      "ordered_modules": [
+        "compat/patches682-01.js",
+        "pages/ot/admin-navigation.js",
+        "compat/patches682-02.js",
+        "pages/physicians/roster-and-role.js",
+        "pages/ot/ot-hr-workflow.js",
+        "pages/roster/month-balance.js",
+        "compat/patches682-03.js",
+        "pages/roster/published-ledger.js",
+        "compat/patches682-04.js",
+        "pages/physicians/contact-readiness.js",
+        "pages/ot/ot-hr-corrections.js",
+        "compat/patches682-05.js"
+      ],
+      "sha256": "51023b02982ac0342cb7ddf94e768c3e82bc11e4f12c19d4ad41fe811595a9cb"
+    }
+  ],
+  "notes": "Classic scripts still eager; runtime order preserved from v704. Split hashes refer to the current concatenated transformed modules, not the archival v704 source. Historical v569 build is disabled. v710 keeps runtime filenames/order, removes obsolete V430 query and adds scoped observer/auth/read-failure guards. Exact daily slot choice is shared by regular and trainee monthly cells; preserve historical selections and validate before writing. Exact daily slot choice is shared by regular and trainee monthly cells; preserve historical selections and validate before writing. Exact daily slot choice is shared by regular and trainee monthly cells; preserve historical selections and validate before writing. v711: consistent mentor eligibility, historical room retained until explicit save, rollback UI on failed mentor save. Separate directory types and lazy optional audit history."
+}

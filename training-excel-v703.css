@@ -29,3 +29,6 @@
 #v700-day-panel{display:none!important}
 @media(max-width:880px){.v703-settings-grid{grid-template-columns:1fr}.v275-position-table .v703-trainee-day{min-width:120px!important}}
 @media(max-width:480px){.v703-dates{grid-template-columns:1fr}.v703-directory-form{padding:12px}.v275-position-table .v703-cell-content select{font-size:11px!important}}
+
+/* v711 separate directory groups and history metadata */
+.v703-directory-list .v700-scroll+h3{margin-top:18px}.v703-directory-list td,.v703-history td{vertical-align:top}.v703-history td small{display:block;color:#768899}.v703-history .v700-scroll{margin-top:8px}

@@ -18,8 +18,8 @@ try {
     if(!foot || foot.querySelector('.v520-version-chip')) return;
     const el=document.createElement('span');
     el.className='v520-version-chip';
-    el.textContent !== 'v710' && (el.textContent='v710');
-    el.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (el.title='Staff Planner v710 · Performance & Modular Runtime');
+    el.textContent !== 'v711' && (el.textContent='v711');
+    el.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (el.title='Staff Planner v711 · Performance & Modular Runtime');
     const user=foot.querySelector('.user-mini');
     if(user?.nextSibling) foot.insertBefore(el,user.nextSibling); else foot.prepend(el);
   }
@@ -129,14 +129,14 @@ try {
     const chip=foot.querySelector('.v520-version-chip, .v521-version-chip');
     if(chip){
       chip.classList.add('v521-version-chip');
-      chip.textContent !== 'v710' && (chip.textContent='v710');
-      chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+      chip.textContent !== 'v711' && (chip.textContent='v711');
+      chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
       return;
     }
     const el=document.createElement('span');
     el.className='v520-version-chip v521-version-chip';
-    el.textContent !== 'v710' && (el.textContent='v710');
-    el.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (el.title='Staff Planner v710 · Performance & Modular Runtime');
+    el.textContent !== 'v711' && (el.textContent='v711');
+    el.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (el.title='Staff Planner v711 · Performance & Modular Runtime');
     foot.prepend(el);
   }
 
@@ -413,7 +413,7 @@ try {
 
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v521-version-chip,.v520-version-chip');
-    if(chip){chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');chip.classList.add('v522-version-chip');}
+    if(chip){chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');chip.classList.add('v522-version-chip');}
   }
 
   function apply(root=document){
@@ -556,7 +556,7 @@ try {
 
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v522-version-chip,.v521-version-chip,.v520-version-chip');
-    if(chip){chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');chip.classList.add('v523-version-chip');}
+    if(chip){chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');chip.classList.add('v523-version-chip');}
   }
 
   function installTree(){
@@ -953,7 +953,7 @@ try {
 
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
-    if(chip){chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');chip.classList.add('v524-version-chip');}
+    if(chip){chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');chip.classList.add('v524-version-chip');}
   }
 
   function applyLeaveSubview(){
@@ -1382,7 +1382,7 @@ try {
 
   function decorateVersion(){if(window.__CNMI_V542_VERSION_OWNER__) return;
     const chip=document.querySelector('.v524-version-chip,.v523-version-chip,.v522-version-chip,.v521-version-chip,.v520-version-chip');
-    if(chip){chip.textContent !== 'v710' && (chip.textContent='v710');chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');chip.classList.add('v525-version-chip');}
+    if(chip){chip.textContent !== 'v711' && (chip.textContent='v711');chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');chip.classList.add('v525-version-chip');}
   }
   let queued=false;
   function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;decorateVersion();hydrate(false);});}

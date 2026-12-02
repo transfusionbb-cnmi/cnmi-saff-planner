@@ -543,7 +543,7 @@ try {
   }
 
   // Initial member counts are hydrated without rebuilding the main form.
-  function versionChip(){document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(el=>{if(el.textContent!=='v671')el.textContent !== 'v710' && (el.textContent='v710');if(el.title!=='v671 แก้หน้าแอปค้าง คงระบบกิจกรรมแบ่งรอบ')el.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (el.title='Staff Planner v710 · Performance & Modular Runtime');});}
+  function versionChip(){document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(el=>{if(el.textContent!=='v671')el.textContent !== 'v711' && (el.textContent='v711');if(el.title!=='v671 แก้หน้าแอปค้าง คงระบบกิจกรรมแบ่งรอบ')el.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (el.title='Staff Planner v711 · Performance & Modular Runtime');});}
   // V671 freeze fix: observe only direct page swaps, not the entire app subtree.
   // V654 called versionChip() from a subtree MutationObserver. Updating the chip
   // changed the observed DOM and could enter a mutation feedback loop with
@@ -709,8 +709,8 @@ try {
 
   function versionChipOnce() {
     document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(el => {
-      if (el.textContent.trim() === 'v671') el.textContent !== 'v710' && (el.textContent='v710');
-      if (el.title.includes('v671')) el.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (el.title='Staff Planner v710 · Performance & Modular Runtime');
+      if (el.textContent.trim() === 'v671') el.textContent !== 'v711' && (el.textContent='v711');
+      if (el.title.includes('v671')) el.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (el.title='Staff Planner v711 · Performance & Modular Runtime');
     });
     enhanceAll(document);
   }
@@ -1470,7 +1470,7 @@ try {
     // The older sidebar scripts keep displaying v568; show the deployed bundle
     // version so a user can confirm that the new fix actually reached the browser.
     document.querySelectorAll('.v520-version-chip,.v542-version-chip').forEach(chip=>{
-      if (chip.textContent !== 'v682') { chip.textContent !== 'v710' && (chip.textContent='v710'); chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime'); }
+      if (chip.textContent !== 'v682') { chip.textContent !== 'v711' && (chip.textContent='v711'); chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime'); }
     });
     const card = document.querySelector('#pageContent [data-v452-physician-card]');
     if (watchedCard !== card) {

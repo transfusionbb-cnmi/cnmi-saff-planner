@@ -648,8 +648,8 @@ try {
   function versionChip() {
     try {
       document.querySelectorAll('.v520-version-chip,.v542-version-chip,.v524-version-chip').forEach(chip => {
-        chip.textContent !== 'v710' && (chip.textContent='v710');
-        chip.title !== 'Staff Planner v710 · Performance & Modular Runtime' && (chip.title='Staff Planner v710 · Performance & Modular Runtime');
+        chip.textContent !== 'v711' && (chip.textContent='v711');
+        chip.title !== 'Staff Planner v711 · Performance & Modular Runtime' && (chip.title='Staff Planner v711 · Performance & Modular Runtime');
       });
     } catch (_) {}
   }
